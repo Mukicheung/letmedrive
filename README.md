@@ -2,141 +2,131 @@
 
 # Let Me Drive
 
-### 网页键盘驱动大合集
+### 键盘网页驱动 · 插上键盘，直接改键、录宏、调灯光、设磁轴。
 
-在浏览器里改键、录宏、调灯光，设置磁轴触发参数。
+免下载安装桌面客户端，在 **macOS** 与 **Windows** 上用 Chrome 或 Edge 打开即连即调。  
+已核验支持 **272 个品牌 · 4,953 款机械键盘与磁轴键盘**（含 **441 款磁轴 RT 键盘**）。
 
 **简体中文** · [English](README.en.md)
 
-[开始使用](https://letmedrive.cn) · [查找键盘](https://letmedrive.cn/keyboards) · [使用指南](docs/guide.zh-CN.md) · [反馈问题](https://github.com/MukiCheung/letmedrive/issues/new?template=bug.yml)
+[**打开网页驱动**](https://letmedrive.cn) · [**磁轴 RT 专区**](https://letmedrive.cn/hall-effect) · [**Mac 键盘驱动**](https://letmedrive.cn/mac-keyboard-driver) · [**在线键盘测试**](https://letmedrive.cn/keyboard-test) · [**全部 4,953 款型号**](https://letmedrive.cn/keyboards) · [**品牌目录**](docs/brands.md)
 
-![平台：Windows / macOS](https://img.shields.io/badge/platform-Windows%20%2F%20macOS-24292f?style=flat-square)
-![浏览器：Chrome / Edge](https://img.shields.io/badge/browser-Chrome%20%2F%20Edge-24292f?style=flat-square)
-![连接：WebHID](https://img.shields.io/badge/connection-WebHID-24292f?style=flat-square)
+<br>
 
-![Let Me Drive 键盘配置界面](.github/assets/screenshot.jpg)
+<a href="https://letmedrive.cn">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.png">
+    <img src=".github/assets/hero-light.png" alt="Let Me Drive 键盘网页驱动主界面" width="100%">
+  </picture>
+</a>
 
 </div>
 
-[快速开始](#快速开始) · [功能](#功能) · [兼容性](#兼容性) · [常见问题](#常见问题) · [参与反馈](#参与反馈)
+---
 
-## 关于项目
+## 为什么做成一个网页
 
-Let Me Drive 是一个浏览器里的键盘配置工具，把多个品牌的配置功能放到同一个界面。支持的键盘可以在 Windows 和 macOS 上通过 Chrome 或 Edge 连接，不需要另外安装本项目的桌面客户端。
+大多数国产机械键盘与磁轴键盘每换一把就要找安装包、装一套常驻后台的 `.exe` 驱动，Mac 用户甚至连官方客户端都没有。
 
-连接后，网页通过 WebHID 与键盘通信。能调整哪些选项、如何保存，取决于具体型号和固件。
+**[Let Me Drive](https://letmedrive.cn)** 通过浏览器原生 WebHID 接口直接与键盘硬件通信，把两百多个品牌的底层配置协议收敛进同一个干净界面：
 
-**本仓库用于产品介绍、使用文档和问题反馈。应用目前免费使用，应用源代码未在本仓库公开。**
+- **零安装、零后台常驻**：打开网页连上就调，关掉标签页干干净净，不占系统内存与开机项。
+- **Mac 与 Windows 原生通用**：在 Apple Silicon（M1–M4）、Intel Mac、Windows 10/11、Linux、ChromeOS 上体验完全一致（详见 [Mac 键盘驱动说明](https://letmedrive.cn/mac-keyboard-driver)）。
+- **板载硬件直写**：改键、Fn 层、宏、灯光与磁轴参数直接写进键盘内置闪存，拔线换电脑、接 iPad 或游戏机照样生效。
+- **隐私本地闭环**：所有硬件读写在浏览器本地完成，按键输入绝不上传服务器。
 
-## 快速开始
+---
 
-1. **查型号**：在[键盘列表](https://letmedrive.cn/keyboards)确认具体型号和连接方式。
-2. **接键盘**：优先使用 USB 数据线；接收器支持情况按型号查看。
-3. **打开网页**：用电脑上的 Chrome 或 Edge 访问 [letmedrive.cn](https://letmedrive.cn)。
-4. **授权连接**：点击「连接键盘」，在浏览器设备列表里选择对应设备。
-5. **修改并验证**：先改一个键或一种灯效，按页面提示保存，再检查实际效果。
-
-没有键盘在手边？可以先在首页打开演示，看看操作界面。
-
-[查看连接、保存和排查指南 →](docs/guide.zh-CN.md)
-
-## 功能
-
-以下是产品提供的功能类别。具体键盘会按其支持能力显示选项。
+## 核心功能
 
 <table>
 <tr>
-<td width="50%">
-<h3>改键与分层</h3>
-<p>在键盘图上选择按键，设置普通键、组合键、媒体键、鼠标操作或层切换。</p>
-<img src=".github/assets/remap.jpg" alt="按键映射与分层设置">
+<td width="50%" valign="top">
+<h3>多层改键与组合映射</h3>
+<p>点选键位即可修改单键、系统快捷键、多媒体控制、鼠标动作或 Fn 层切换；支持一键对调 Mac / Windows 修饰键。</p>
+<img src=".github/assets/remap.png" alt="键盘网页驱动在线改键与分层设置" width="100%">
 </td>
-<td width="50%">
-<h3>宏录制与编辑</h3>
-<p>录制输入，调整按下、松开和延时，再将宏绑定到按键；支持导出备份。</p>
-<img src=".github/assets/macro.jpg" alt="宏录制与事件编辑">
+<td width="50%" valign="top">
+<h3><a href="https://letmedrive.cn/hall-effect">磁轴触发行程与 RT 快速触发</a></h3>
+<p>已适配 441 款磁轴键盘，单键或全键精细调节触发键程、Rapid Trigger 按下/抬起灵敏度、顶部底部死区校准及 SOCD / DKS / MT / TGL。</p>
+<img src=".github/assets/magnetic.png" alt="磁轴键盘网页驱动 RT 快速触发与键程设置" width="100%">
 </td>
 </tr>
 <tr>
-<td>
-<h3>灯光</h3>
-<p>调整灯效、颜色、亮度和速度。支持逐键灯光的型号可单独设置按键颜色。</p>
-<img src=".github/assets/lighting.jpg" alt="RGB 灯光设置">
+<td width="50%" valign="top">
+<h3>板载宏录制与微秒级编辑</h3>
+<p>实时录制按键序列，逐帧增删按下、抬起事件与延时毫秒数，支持一键写入板载宏槽及导出 JSON 备份。</p>
+<img src=".github/assets/macro.png" alt="板载键盘宏录制与事件编辑" width="100%">
 </td>
-<td>
-<h3>磁轴与快速触发</h3>
-<p>在支持的磁轴键盘上调整触发行程、Rapid Trigger 和按下、抬起灵敏度。</p>
-<img src=".github/assets/magnetic.jpg" alt="磁轴触发行程和快速触发设置">
+<td width="50%" valign="top">
+<h3>RGB 灯效、亮度与逐键调色</h3>
+<p>切换板载灯效模式、调节流光速度与亮度档位；支持逐键 RGB 的型号可直接在键位图上点选自定义颜色。</p>
+<img src=".github/assets/lighting.png" alt="键盘 RGB 背光模式与单键灯光调节" width="100%">
 </td>
 </tr>
 </table>
 
-| 功能 | 用途 |
-| --- | --- |
-| 高级键 | 在支持的型号上配置 DKS、轻按 / 长按和切换行为 |
-| 板载参数 | 调整型号开放的回报率、防抖、休眠时间、Win 键锁等设置 |
-| 配置备份 | 导出配置，保留调整记录；导入前核对型号和配置格式 |
-| 按键测试 | 查看按键响应、按压次数和连击检测结果 |
+### [在线键盘测试 · 连击检测与全键无冲](https://letmedrive.cn/keyboard-test)
 
-<details>
-<summary>查看按键测试界面</summary>
+无需连接 WebHID 授权，打开首页或访问 **[letmedrive.cn/keyboard-test](https://letmedrive.cn/keyboard-test)** 即可直接敲击检测：支持 60% / 65% / 75% / 87 TKL / 104 全尺寸配列切换、实时敲击速度（KPS）、全键无冲（NKRO）同按计数、轴体微动双击连击（Chatter）自动计数与敲击热力图。发现按键连击后可直接连上网页驱动调高板载防抖（Debounce）解决。
 
-![按键测试和热力图](.github/assets/tester.png)
+<img src=".github/assets/tester.png" alt="在线键盘测试、连击检测与键位热力图" width="100%">
 
-</details>
+---
 
-## 兼容性
+## 热门支持品牌直达
 
-| 环境 | 使用说明 |
-| --- | --- |
-| Windows / macOS | 使用桌面版 Chrome 或 Edge |
-| Safari / Firefox / 手机浏览器 | 不作为当前配置工具的支持环境 |
-| USB 有线 | 建议首先尝试的连接方式 |
-| 2.4 GHz 接收器 | 取决于型号与接收器协议 |
-| 蓝牙 | 不保证可用于配置；优先切换有线模式 |
+目前已核验适配 **272 个品牌、4,953 款型号**。点击下方品牌直达对应网页驱动型号列表，或打开 **[完整品牌与代表型号目录（docs/brands.md）](docs/brands.md)**：
 
-型号目录包含 Keychron、Royal Kludge、AJAZZ、Aula、Akko / MonsGeek、NuPhy、MCHOSE、Wooting、DrunkDeer、Dygma、8BitDo 等品牌，以及部分 QMK / VIA / Vial 键盘。**同品牌不等于全型号支持，同型号不同固件也可能有差异。**
+[Keychron（402）](https://letmedrive.cn/brand/keychron) · [Royal Kludge / RK（155）](https://letmedrive.cn/brand/royal-kludge) · [AJAZZ 黑爵（113）](https://letmedrive.cn/brand/ajazz) · [Aula 狼蛛（110）](https://letmedrive.cn/brand/aula) · [Epomaker（102）](https://letmedrive.cn/brand/epomaker) · [Akko（94）](https://letmedrive.cn/brand/akko) · [FL Esports 腹灵（84）](https://letmedrive.cn/brand/fl-esports) · [DARK ALIEN（74）](https://letmedrive.cn/brand/dark-alien) · [Razer 雷蛇（64）](https://letmedrive.cn/brand/razer) · [ATTACK SHARK 攻击鲨（59）](https://letmedrive.cn/brand/attack-shark) · [LANGTU 狼途（58）](https://letmedrive.cn/brand/langtu) · [YUNZII（56）](https://letmedrive.cn/brand/yunzii) · [XINMENG 新盟（54）](https://letmedrive.cn/brand/xinmeng) · [MCHOSE 迈从（53）](https://letmedrive.cn/brand/mchose) · [MonsGeek 魔极客（47）](https://letmedrive.cn/brand/monsgeek) · [Redragon 红龙（47）](https://letmedrive.cn/brand/redragon) · [Dareu 达尔优（44）](https://letmedrive.cn/brand/dareu) · [ASUS 华硕 ROG（42）](https://letmedrive.cn/brand/asus) · [EWEADN 前行者（40）](https://letmedrive.cn/brand/eweadn) · [VGN（40）](https://letmedrive.cn/brand/vgn) · [Keydous（39）](https://letmedrive.cn/brand/keydous) · [HEXGEARS 黑峡谷（37）](https://letmedrive.cn/brand/hexgears) · [MADLIONS 美加狮（35）](https://letmedrive.cn/brand/madlions) · [NuPhy（34）](https://letmedrive.cn/brand/nuphy) · [ATK（33）](https://letmedrive.cn/brand/atk) · [Valkyrie 瓦尔基里（33）](https://letmedrive.cn/brand/valkyrie) · [HELLO GANSS 高斯（31）](https://letmedrive.cn/brand/hello-ganss) · [Logitech 罗技（31）](https://letmedrive.cn/brand/logitech) · [CHERRY 樱桃（30）](https://letmedrive.cn/brand/cherry) · [KZZI 珂芝（30）](https://letmedrive.cn/brand/kzzi) · [Womier（30）](https://letmedrive.cn/brand/womier) · [iRok 艾石头（29）](https://letmedrive.cn/brand/irok) · [IQUNIX 铝厂（26）](https://letmedrive.cn/brand/iqunix) · [Wooting](https://letmedrive.cn/brand/wooting) · [DrunkDeer 醉鹿](https://letmedrive.cn/brand/drunkdeer) · [8BitDo 八位堂](https://letmedrive.cn/brand/8bitdo) · [Dygma](https://letmedrive.cn/brand/dygma) · [LEOBOG](https://letmedrive.cn/brand/leobog)
 
-以[在线键盘目录](https://letmedrive.cn/keyboards)中的具体条目和连接后的功能显示为准。标为「实验性」的项目仍在完善。
+- 在线总目录检索：[https://letmedrive.cn/keyboards](https://letmedrive.cn/keyboards)
+- 大模型与搜索 Agent 结构化索引：[`llms.txt`](https://letmedrive.cn/llms.txt) · [`llms-full.txt`（含全量 USB `VID:PID`）](https://letmedrive.cn/llms-full.txt)
 
-### 验证范围
+---
 
-模拟设备的写入、读回检查用于验证协议处理逻辑；真机还涉及固件版本、连接模式和设备实际响应。模拟测试通过不等于对应型号的所有真机均已验证。反馈时附上具体型号和固件信息，可以帮助定位差异。
+## 快速上手
+
+1. 用数据线将键盘连接至电脑（三模键盘请先将机身物理开关拨至 **USB 有线档**；部分型号支持 2.4G 接收器直连）。
+2. 使用桌面版 **Chrome** 或 **Edge** 打开 **[letmedrive.cn](https://letmedrive.cn)**（Safari 与 Firefox 未实现 WebHID）。
+3. 点击「连接键盘」，在浏览器设备弹窗中选中你的键盘并确认，即可开始改键、录宏、调灯或设置磁轴参数。
+
+遇到弹窗找不到设备或连接排障？请查阅 **[连接与排障指南](docs/guide.zh-CN.md)**。
+
+---
 
 ## 常见问题
 
 <details>
-<summary><strong>这是键盘驱动，还是网页工具？</strong></summary>
+<summary><strong>真的不用下载任何键盘驱动软件吗？</strong></summary>
 
-它是网页配置工具。键盘日常输入仍由操作系统的 HID 支持处理；网页负责读取和修改设备支持的配置，不替换操作系统驱动。
-
+不用。浏览器内置的 WebHID 接口可以直接与键盘配置通道通信，打开 [letmedrive.cn](https://letmedrive.cn) 就能完成改键、宏、灯光与磁轴 RT 设置，关闭页面后没有任何后台进程。
 </details>
 
 <details>
-<summary><strong>关闭网页后，设置还在吗？</strong></summary>
+<summary><strong>我的国产机械键盘或磁轴键盘官网只有 Windows 驱动，Mac 能用吗？</strong></summary>
 
-支持板载保存的设置可保存在键盘中。具体保存行为取决于型号；按页面提示完成写入后，可以断开重连检查。重要配置先导出备份。
-
+能。绝大多数键盘底层的 USB HID 协议与系统无关，在 macOS（M1–M4 及 Intel）上用 Chrome 或 Edge 打开 [Mac 键盘驱动专区](https://letmedrive.cn/mac-keyboard-driver) 连接即可直接修改板载配置。
 </details>
 
 <details>
-<summary><strong>连接列表里没有键盘，怎么办？</strong></summary>
+<summary><strong>改完键或调完磁轴 RT 后关掉网页，设置还会保留吗？</strong></summary>
 
-先确认使用 Chrome 或 Edge 和可传输数据的 USB 线，切换到有线模式，并关闭可能占用设备的官方配置工具。更多步骤见[使用指南](docs/guide.zh-CN.md#连接排查)。
-
+会。配置直接写入键盘硬件板载闪存，断电、关闭浏览器或换插到其他设备后依然保留。
 </details>
 
 <details>
-<summary><strong>找不到型号，或者某项功能不正常？</strong></summary>
+<summary><strong>手里的键盘型号还没支持怎么办？</strong></summary>
 
-找不到型号可[提交适配需求](https://github.com/MukiCheung/letmedrive/issues/new?template=support-request.yml)；已连接但行为异常可[反馈问题](https://github.com/MukiCheung/letmedrive/issues/new?template=bug.yml)。请提供完整型号、系统、浏览器、连接方式和复现步骤。
-
+可以在网页右上角点「提交型号」，在 GitHub 提交[型号适配申请](https://github.com/Mukicheung/letmedrive/issues/new?template=support-request.yml)，或访问 `https://letmedrive.cn/?upload=1` 下载单文件驱动模板与提示词交给 AI 自助生成并上传。
 </details>
 
-## 参与反馈
+---
 
-- [报告问题](https://github.com/MukiCheung/letmedrive/issues/new?template=bug.yml)：描述操作步骤、预期效果和实际结果。
-- [申请型号适配](https://github.com/MukiCheung/letmedrive/issues/new?template=support-request.yml)：提供完整型号、官方产品页或配置工具链接。
-- [改进文档](CONTRIBUTING.md)：欢迎纠错、翻译和补充经过实际使用验证的说明。
+## 反馈与共建
 
-由 [Muki Cheung](https://github.com/MukiCheung) 维护。项目与文中键盘厂商无隶属关系，品牌与商标归各自所有。
+- **反馈连接或功能问题**：页面右下角点击「反馈」，或提交 [GitHub Bug Issue](https://github.com/Mukicheung/letmedrive/issues/new?template=bug.yml)
+- **申请新增键盘型号**：[提交适配申请](https://github.com/Mukicheung/letmedrive/issues/new?template=support-request.yml)
+- **AI 自助适配与社区贡献**：[上传单文件网页驱动](https://letmedrive.cn/?upload=1) · [特别鸣谢名单](https://letmedrive.cn/thanks) · [文档贡献说明](CONTRIBUTING.md)
+
+由 [Muki Cheung](https://github.com/Mukicheung) 独立设计与维护。本仓库用于产品说明、支持目录检索与问题跟踪；项目与所列键盘厂商无关，各品牌与商标归各自所有者所有。

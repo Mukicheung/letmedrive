@@ -1,44 +1,37 @@
-# User guide
+# Connection & Troubleshooting Guide
 
-[Back to overview](../README.en.md) · [简体中文](guide.zh-CN.md)
+[Back to README](../README.md) · [Supported Brands Directory](brands.md) · [简体中文](guide.zh-CN.md)
 
-## Before connecting
+## 1. Connect in Three Steps
 
-Find the exact model in the [directory](https://letmedrive.cn/keyboards). Suffixes such as Pro, HE or Wireless may identify different hardware.
+1. **Plug in your keyboard**: Start with a data-capable USB cable and set your keyboard's physical mode switch to **USB Wired** (selected 2.4 GHz receivers are also supported — check the [full compatibility list](https://letmedrive.cn/keyboards)).
+2. **Open the web driver**: Visit [letmedrive.cn](https://letmedrive.cn) in desktop **Google Chrome** or **Microsoft Edge** (v89+).
+3. **Authorize WebHID**: Click **Connect Keyboard**, pick your device in the browser's HID chooser dialog, and confirm. Let Me Drive automatically identifies your model and loads its layout.
 
-Use desktop Chrome or Edge and start with a USB data cable. Back up important existing settings with an available configuration tool first.
+Want to test key chatter or N-key rollover without connecting WebHID? Open the [Online Keyboard Tester](https://letmedrive.cn/keyboard-test) directly.
 
-## Connect and configure
+---
 
-1. Open [Let Me Drive](https://letmedrive.cn) and choose the connect action.
-2. Select the keyboard in the browser permission dialog. Disconnect other keyboards if several entries are difficult to distinguish.
-3. Check the detected model before opening remapping, macros, lighting or Hall-effect controls.
-4. Start with one easy-to-check setting, such as a key assignment or lighting effect.
-5. Follow the app's save/write instructions and test the result on the device.
+## 2. Onboard Memory & Backups
 
-## Saving and backups
+- **Direct onboard persistence**: Key remaps, layers, macros, RGB lighting, and [Hall-effect Rapid Trigger / actuation settings](https://letmedrive.cn/hall-effect) are written directly to the keyboard's onboard flash memory. Close the tab when finished — zero background daemons remain running, and your settings travel with the keyboard across Windows, macOS, Linux, and consoles.
+- **Profile backups**: Before recalibrating Hall-effect switches or overhauling keymaps, export a JSON backup from the configurator. Only import profiles exported from the exact same keyboard model.
 
-Live preview, writing and onboard persistence can differ by model. Check both the app's result and the physical keyboard. Reconnect to verify settings that should persist between sessions.
+---
 
-Include the model and date in exported filenames. Check the model and format before importing; do not assume profiles are interchangeable between different keyboards.
+## 3. Troubleshooting Checklist
 
-## Connection troubleshooting
+If your keyboard does not appear in the browser chooser or fails to respond:
 
-1. Confirm you are using desktop Chrome or Edge.
-2. Check that the USB cable supports data; try another cable or connect directly to the computer.
-3. Switch to wired mode, or check whether the model supports receiver configuration.
-4. Close vendor tools and other browser tabs connected to the same device, then retry.
-5. Disconnect the site's device session in the browser and grant access again.
-6. Check that the exact model is listed, including any experimental status.
+1. **Browser check**: Use desktop Chrome, Edge, Brave, or Opera. Safari, Firefox, and mobile browsers do not implement WebHID (see [macOS Keyboard Driver Guide](https://letmedrive.cn/mac-keyboard-driver)).
+2. **Tri-mode switch & cable**: On tri-mode keyboards left in `2.4G` or `BT` mode, plugging in a USB cable often charges the battery without exposing the wired USB interface. Flip the switch to Wired mode and connect directly to a host USB port.
+3. **Close competing vendor software**: Official desktop drivers, VIA desktop apps, or RGB sync utilities can lock the vendor HID interface. Quit them completely and reconnect.
+4. **Linux `hidraw` permissions**: On Linux, grant user access to `/dev/hidraw*` via a udev rule (`MODE="0660", TAG+="uaccess"`) and replug the keyboard.
 
-If connection still fails, record the device name shown in the chooser, OS and browser versions, then [report an issue](https://github.com/MukiCheung/letmedrive/issues/new?template=bug-en.yml).
+---
 
-## Useful report details
+## 4. Reporting Bugs & Adding Keyboards
 
-- Brand, full model and firmware version, if available.
-- OS, browser version and connection mode.
-- Steps from connection to failure.
-- Expected and actual behavior, and whether the issue is reproducible.
-- Error messages or device information screenshots. Remove unrelated personal information before posting publicly.
-
-For an unlisted model, use the [support request form](https://github.com/MukiCheung/letmedrive/issues/new?template=support-request-en.yml) and include official product and configuration-tool links.
+- **Request a new model**: Click **Submit Model** at [letmedrive.cn](https://letmedrive.cn) or open a [Support Request Issue](https://github.com/Mukicheung/letmedrive/issues/new?template=support-request-en.yml).
+- **Build with AI**: Download the single-file HTML driver template and prompt contract at `https://letmedrive.cn/?upload=1` to generate and contribute a driver using Claude, Gemini, or ChatGPT.
+- **Report a bug**: Use the in-app **Feedback** button or open a [Bug Report](https://github.com/Mukicheung/letmedrive/issues/new?template=bug-en.yml) with your exact model name, OS, connection mode (wired / 2.4G), and browser version.

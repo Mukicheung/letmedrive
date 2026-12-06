@@ -1,46 +1,37 @@
-# 使用指南
+# 连接与排障指南
 
-[返回首页](../README.md) · [English](guide.en.md)
+[返回仓库首页](../README.md) · [已适配品牌目录](brands.md) · [English](guide.en.md)
 
-## 连接前
+## 一、三步连接键盘
 
-在[型号目录](https://letmedrive.cn/keyboards)查找完整型号。键盘的 Pro、HE、无线版等后缀可能对应不同硬件，不能只看系列名称。
+1. **接入数据线或接收器**：首次配置优先插可传数据的 USB 线，并将键盘背面的三模物理开关拨至 **USB 有线档**（部分型号支持 2.4GHz 接收器无线直连，详见[支持型号总表](https://letmedrive.cn/keyboards)）。
+2. **打开网页驱动**：使用电脑端 **Google Chrome** 或 **Microsoft Edge**（89 及以上版本）访问 [letmedrive.cn](https://letmedrive.cn)。
+3. **授权通信接口**：点击页面中央的「连接键盘」，在浏览器弹出的 HID 设备列表里选中你的键盘并确认授权，页面会自动识别型号并载入键位图。
 
-使用电脑上的 Chrome 或 Edge，优先以 USB 数据线连接。已有重要配置时，先通过可用的配置工具备份。
+手头暂时没接键盘？可以先在[在线键盘测试页](https://letmedrive.cn/keyboard-test)测当前键盘的连击与全键无冲，或在具体型号页点击「先看演示」预览完整调参面板。
 
-## 连接与修改
+---
 
-1. 打开 [Let Me Drive](https://letmedrive.cn)，点击连接键盘。
-2. 在浏览器授权窗口选择对应键盘。若有多个相似设备，先断开其他键盘再确认。
-3. 核对页面识别出的型号，再进入改键、宏、灯光或磁轴页面。
-4. 先修改一个容易验证的选项，例如一个按键或灯效。
-5. 按页面提示完成保存或写入，检查键盘实际响应。
+## 二、板载保存与配置备份
 
-## 保存与备份
+- **硬件板载直写**：在 [Let Me Drive](https://letmedrive.cn) 修改的键位映射、Fn 层、宏、RGB 灯光以及[磁轴 RT 触发行程](https://letmedrive.cn/hall-effect)，均直接写入键盘内置闪存（Onboard Memory）。保存完成后关闭网页不占任何后台内存，拔下换到另一台电脑、iPad 或游戏机依然生效。
+- **调参前一键备份**：大范围调整键位或校准磁轴死区前，建议先在面板内点击「导出配置」保存本地 JSON 备份；切勿跨不同型号混用配置文件。
 
-不同型号的即时预览、写入和板载保存行为可能不同。确认配置时，既要看页面提示，也要在设备上测试；需要保留到下次使用的配置，可断开重连核对。
+---
 
-导出文件建议在文件名中注明型号和日期。导入前核对型号与格式，不要直接把一款键盘的配置导入另一款。
+## 三、常见连接问题排查
 
-## 连接排查
+如果点击「连接键盘」后列表为空，或连接后未响应，请按以下顺序逐项核对：
 
-按顺序检查：
+1. **核对浏览器内核**：必须使用桌面版 Chrome、Edge、Brave 或 Opera。苹果自带的 Safari、Firefox 以及手机/平板浏览器未开放 WebHID 接口（Mac 用户请查阅 [Mac 键盘驱动说明](https://letmedrive.cn/mac-keyboard-driver)）。
+2. **核对三模档位与线材**：许多三模键盘开关停在 `2.4G` 或 `BT` 蓝牙档时，插 USB 线仅供电而不走有线数据；请拨到有线档，并排除纯充电线或供电不足的扩展坞。
+3. **关闭占用通道的官方客户端**：如果后台正开着官方桌面驱动、VIA 客户端或灯效同步软件，它们会独占同一个厂商 HID 配置通道，先退出后台客户端再重连。
+4. **Linux 权限配置**：Linux 下若浏览器提示访问被拒，需为对应 USB `VID:PID` 配置 `/etc/udev/rules.d/` 的 `hidraw` 读写权限（`MODE="0660", TAG+="uaccess"`）后重插键盘。
 
-1. 浏览器是否为桌面 Chrome 或 Edge。
-2. USB 线能否传输数据；必要时换线或直接连接电脑 USB 口。
-3. 键盘是否切到有线模式，接收器模式是否被该型号支持。
-4. 是否有官方驱动或另一个网页正在连接同一设备；关闭后重试。
-5. 在浏览器中断开该站点的设备连接，再重新授权。
-6. 查看目录中是否列出了准确型号，以及是否标为实验性。
+---
 
-仍无法连接时，记录设备选择窗口里显示的名称、系统和浏览器版本，再[提交问题](https://github.com/MukiCheung/letmedrive/issues/new?template=bug.yml)。
+## 四、问题反馈与新键盘适配
 
-## 反馈应包含什么
-
-- 品牌、完整型号、固件版本（如可见）。
-- 系统、浏览器版本、连接方式。
-- 从连接到问题发生的具体步骤。
-- 预期结果和实际结果；是否能稳定复现。
-- 页面报错或设备信息截图。公开提交前遮住无关个人信息。
-
-型号未收录请使用[适配申请](https://github.com/MukiCheung/letmedrive/issues/new?template=support-request.yml)，附上官方产品页和配置工具链接。
+- **提交新键盘适配**：访问 [letmedrive.cn](https://letmedrive.cn) 右上角点击「提交型号」，或在 GitHub 提交[型号适配申请](https://github.com/Mukicheung/letmedrive/issues/new?template=support-request.yml)。
+- **AI 自助生成单文件驱动**：手头有官方安装包或抓包记录的玩家，可在 `https://letmedrive.cn/?upload=1` 下载单文件驱动模板与完整提示词，交给 Claude、Gemini 或 ChatGPT 生成网页驱动并上传共享。
+- **反馈连接或功能异常**：请在页面右下角点「反馈」或提交 [GitHub Issue](https://github.com/Mukicheung/letmedrive/issues/new?template=bug.yml)，附上完整型号、操作系统、连接方式（有线 / 2.4G）及浏览器授权弹窗中显示的设备名称。

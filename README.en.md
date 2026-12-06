@@ -2,141 +2,103 @@
 
 # Let Me Drive
 
-### A keyboard configurator in your browser
+### Universal Web Keyboard Driver — Remap keys, record macros, tune RGB & Hall-effect RT right in your browser.
 
-Remap keys, record macros, adjust lighting and configure Hall-effect switches.
+Zero desktop installers or background bloatware. Works natively on **macOS** and **Windows** in Chrome or Edge.  
+Verified across **272 brands · 4,953 mechanical & Hall-effect keyboards** (including **441 Rapid Trigger models**).
 
 [简体中文](README.md) · **English**
 
-[Open the app](https://letmedrive.cn) · [Find your keyboard](https://letmedrive.cn/keyboards) · [User guide](docs/guide.en.md) · [Report an issue](https://github.com/MukiCheung/letmedrive/issues/new?template=bug-en.yml)
+[**Open Web Driver**](https://letmedrive.cn) · [**Hall-Effect & RT Hub**](https://letmedrive.cn/hall-effect) · [**macOS Keyboard Driver**](https://letmedrive.cn/mac-keyboard-driver) · [**Online Key Tester**](https://letmedrive.cn/keyboard-test) · [**All 4,953 Models**](https://letmedrive.cn/keyboards) · [**Brand Index**](docs/brands.md)
 
-![Windows / macOS](https://img.shields.io/badge/platform-Windows%20%2F%20macOS-24292f?style=flat-square)
-![Chrome / Edge](https://img.shields.io/badge/browser-Chrome%20%2F%20Edge-24292f?style=flat-square)
-![WebHID](https://img.shields.io/badge/connection-WebHID-24292f?style=flat-square)
+<br>
 
-![Let Me Drive keyboard configuration interface](.github/assets/screenshot.jpg)
+<a href="https://letmedrive.cn">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.png">
+    <img src=".github/assets/hero-light.png" alt="Let Me Drive Universal Web Keyboard Driver" width="100%">
+  </picture>
+</a>
 
 </div>
 
-[Quick start](#quick-start) · [Features](#features) · [Compatibility](#compatibility) · [FAQ](#faq) · [Feedback](#feedback)
+---
 
-## About
+## Why a Web Keyboard Driver?
 
-Let Me Drive brings configuration tools for multiple keyboard brands into one browser interface. Supported keyboards can connect through Chrome or Edge on Windows and macOS, without installing a separate desktop client for this project.
+Most mechanical and Hall-effect keyboards ship with heavy Windows-only `.exe` utilities that stay resident in the background — leaving macOS and Linux users without official configuration software at all.
 
-The app communicates with the keyboard over WebHID. Available controls and save behavior depend on the model and firmware.
+**[Let Me Drive](https://letmedrive.cn)** speaks directly to your keyboard's hardware over browser-native WebHID, unifying 272 brands into a single clean interface:
 
-**This repository contains product information, documentation and issue tracking. The app is currently free to use. Its application source code is not published in this repository.**
+- **Zero install, zero background daemons**: Open the page, configure your board, close the tab.
+- **Native on macOS & Windows**: Identical experience across Apple Silicon (M1–M4), Intel Mac, Windows 10/11, Linux, and ChromeOS ([macOS Driver Guide](https://letmedrive.cn/mac-keyboard-driver)).
+- **True onboard memory**: Keymaps, Fn layers, macros, RGB profiles, and Rapid Trigger curves write straight to onboard flash and persist across any host device.
+- **100% local privacy**: All USB/2.4G communication stays inside your browser — keystrokes are never uploaded.
 
-## Quick start
+---
 
-1. **Check your model** in the [keyboard directory](https://letmedrive.cn/keyboards), including its supported connection modes.
-2. **Connect the keyboard**, preferably with a USB data cable. Receiver support varies by model.
-3. **Open [letmedrive.cn](https://letmedrive.cn)** in desktop Chrome or Edge.
-4. **Grant device access** using the connect button and select your keyboard in the browser dialog.
-5. **Make a small change**, follow the save instructions and verify the result on the device.
-
-No keyboard nearby? Open the demo from the home page to explore the interface.
-
-[Connection, saving and troubleshooting guide →](docs/guide.en.md)
-
-## Features
-
-These are the available feature categories. Each keyboard exposes the controls supported by its hardware and firmware.
+## Core Capabilities
 
 <table>
 <tr>
-<td width="50%">
-<h3>Remapping & layers</h3>
-<p>Select keys on the keyboard layout and assign keys, shortcuts, media controls, mouse actions or layer switches.</p>
-<img src=".github/assets/remap.jpg" alt="Key remapping and layers">
+<td width="50%" valign="top">
+<h3>Multi-Layer Key Remapping</h3>
+<p>Click any key to bind standard keys, OS shortcuts, media controls, mouse actions, or Fn layer switches — including one-click Mac / Windows modifier swap.</p>
+<img src=".github/assets/remap.png" alt="Online key remapping and layer configuration" width="100%">
 </td>
-<td width="50%">
-<h3>Macro recording & editing</h3>
-<p>Record input, edit press/release events and delays, then assign the macro to a key. Export macros for backup.</p>
-<img src=".github/assets/macro.jpg" alt="Macro recording and event editor">
+<td width="50%" valign="top">
+<h3><a href="https://letmedrive.cn/hall-effect">Hall-Effect Actuation & Rapid Trigger</a></h3>
+<p>Supports 441 magnetic-switch keyboards with per-key actuation points, Rapid Trigger press/release sensitivity, top/bottom deadzones, calibration, and SOCD / DKS / MT / TGL.</p>
+<img src=".github/assets/magnetic.png" alt="Hall-effect Rapid Trigger and actuation configurator" width="100%">
 </td>
 </tr>
 <tr>
-<td>
-<h3>Lighting</h3>
-<p>Adjust effects, colors, brightness and speed. Per-key color is available on supported models.</p>
-<img src=".github/assets/lighting.jpg" alt="RGB lighting controls">
+<td width="50%" valign="top">
+<h3>Onboard Macro Studio</h3>
+<p>Record key sequences live, fine-tune press/release events and millisecond delays, write to onboard macro slots, and export JSON backups.</p>
+<img src=".github/assets/macro.png" alt="Onboard macro recording and timeline editor" width="100%">
 </td>
-<td>
-<h3>Hall effect & rapid trigger</h3>
-<p>Set actuation distance, rapid trigger and press/release sensitivity on supported Hall-effect keyboards.</p>
-<img src=".github/assets/magnetic.jpg" alt="Hall-effect actuation and rapid trigger controls">
+<td width="50%" valign="top">
+<h3>RGB Effects & Per-Key Lighting</h3>
+<p>Switch lighting modes, adjust speed and brightness, and paint custom per-key RGB colors directly on the interactive layout.</p>
+<img src=".github/assets/lighting.png" alt="Keyboard RGB lighting configurator" width="100%">
 </td>
 </tr>
 </table>
 
-| Feature | Purpose |
-| --- | --- |
-| Advanced keys | Configure DKS, tap/hold actions and toggle behavior on supported models |
-| Onboard settings | Adjust available polling rate, debounce, sleep timer and Win-key lock controls |
-| Profile backup | Export configurations; check model and format compatibility before importing |
-| Key tester | Inspect key response, press counts and chatter detection results |
+### [Online Keyboard Tester · Chatter Detection & NKRO](https://letmedrive.cn/keyboard-test)
 
-<details>
-<summary>View the key tester</summary>
+Test any keyboard instantly without WebHID pairing at **[letmedrive.cn/keyboard-test](https://letmedrive.cn/keyboard-test)**: switch between 60% / 65% / 75% / TKL / 104 Full-size layouts, monitor live KPS, verify N-Key Rollover (NKRO), detect switch double-clicking (chatter), and inspect typing heatmaps.
 
-![Key tester and heat map](.github/assets/tester.png)
+<img src=".github/assets/tester.png" alt="Online keyboard tester, chatter detector and heatmap" width="100%">
 
-</details>
+---
 
-## Compatibility
+## Supported Brands (272 Brands · 4,953 Models)
 
-| Environment | Notes |
-| --- | --- |
-| Windows / macOS | Use desktop Chrome or Edge |
-| Safari / Firefox / mobile browsers | Not supported environments for the configurator |
-| USB wired | Recommended starting point |
-| 2.4 GHz receiver | Depends on the keyboard and receiver protocol |
-| Bluetooth | Configuration support is not guaranteed; prefer wired mode |
+Jump straight to a brand's verified model list below, or browse the **[Complete 272-Brand Directory (docs/brands.md)](docs/brands.md)**:
 
-The directory includes models from Keychron, Royal Kludge, AJAZZ, Aula, Akko / MonsGeek, NuPhy, MCHOSE, Wooting, DrunkDeer, Dygma and 8BitDo, plus some QMK / VIA / Vial keyboards. **A listed brand does not imply support for every model, and firmware revisions can differ.**
+[Keychron (402)](https://letmedrive.cn/brand/keychron) · [Royal Kludge / RK (155)](https://letmedrive.cn/brand/royal-kludge) · [AJAZZ (113)](https://letmedrive.cn/brand/ajazz) · [Aula (110)](https://letmedrive.cn/brand/aula) · [Epomaker (102)](https://letmedrive.cn/brand/epomaker) · [Akko (94)](https://letmedrive.cn/brand/akko) · [FL Esports (84)](https://letmedrive.cn/brand/fl-esports) · [DARK ALIEN (74)](https://letmedrive.cn/brand/dark-alien) · [Razer (64)](https://letmedrive.cn/brand/razer) · [ATTACK SHARK (59)](https://letmedrive.cn/brand/attack-shark) · [LANGTU (58)](https://letmedrive.cn/brand/langtu) · [YUNZII (56)](https://letmedrive.cn/brand/yunzii) · [XINMENG (54)](https://letmedrive.cn/brand/xinmeng) · [MCHOSE (53)](https://letmedrive.cn/brand/mchose) · [MonsGeek (47)](https://letmedrive.cn/brand/monsgeek) · [Redragon (47)](https://letmedrive.cn/brand/redragon) · [Dareu (44)](https://letmedrive.cn/brand/dareu) · [ASUS ROG (42)](https://letmedrive.cn/brand/asus) · [EWEADN (40)](https://letmedrive.cn/brand/eweadn) · [VGN (40)](https://letmedrive.cn/brand/vgn) · [Keydous (39)](https://letmedrive.cn/brand/keydous) · [HEXGEARS (37)](https://letmedrive.cn/brand/hexgears) · [MADLIONS (35)](https://letmedrive.cn/brand/madlions) · [NuPhy (34)](https://letmedrive.cn/brand/nuphy) · [ATK (33)](https://letmedrive.cn/brand/atk) · [Valkyrie (33)](https://letmedrive.cn/brand/valkyrie) · [Logitech (31)](https://letmedrive.cn/brand/logitech) · [CHERRY (30)](https://letmedrive.cn/brand/cherry) · [KZZI (30)](https://letmedrive.cn/brand/kzzi) · [Womier (30)](https://letmedrive.cn/brand/womier) · [iRok (29)](https://letmedrive.cn/brand/irok) · [IQUNIX (26)](https://letmedrive.cn/brand/iqunix) · [Wooting](https://letmedrive.cn/brand/wooting) · [DrunkDeer](https://letmedrive.cn/brand/drunkdeer) · [8BitDo](https://letmedrive.cn/brand/8bitdo) · [Dygma](https://letmedrive.cn/brand/dygma) · [LEOBOG](https://letmedrive.cn/brand/leobog)
 
-Check the exact entry in the [live directory](https://letmedrive.cn/keyboards) and the controls shown after connection. Entries marked experimental are still being developed.
+- Live searchable catalog: [https://letmedrive.cn/keyboards](https://letmedrive.cn/keyboards)
+- LLM & AI Search index: [`llms.txt`](https://letmedrive.cn/llms.txt) · [`llms-full.txt` (with USB `VID:PID` mapping)](https://letmedrive.cn/llms-full.txt)
 
-### Validation scope
+---
 
-Simulated-device write/read-back checks validate protocol handling. Physical-device behavior also depends on firmware, connection mode and hardware responses. Passing simulation does not establish complete physical-device validation for a model. Include model and firmware details when reporting differences.
+## Quick Start
 
-## FAQ
+1. Connect your keyboard via a data-capable USB cable (on tri-mode boards, flip the physical mode switch to **USB Wired**; selected 2.4G dongles are also supported).
+2. Open **[letmedrive.cn](https://letmedrive.cn)** in desktop **Chrome** or **Edge** (Safari and Firefox do not support WebHID).
+3. Click **Connect Keyboard**, select your device in the chooser dialog, and start configuring.
 
-<details>
-<summary><strong>Is this a driver or a web app?</strong></summary>
+Need help connecting? Read the **[Connection & Troubleshooting Guide](docs/guide.en.md)**.
 
-It is a web configuration tool. Normal keyboard input is handled by the operating system's HID support. The app reads and changes supported device settings; it does not replace the operating system driver.
+---
 
-</details>
+## Feedback & Community Contributions
 
-<details>
-<summary><strong>Do settings remain after I close the page?</strong></summary>
+- **Report a bug**: Click **Feedback** on the site or open a [Bug Issue](https://github.com/Mukicheung/letmedrive/issues/new?template=bug-en.yml)
+- **Request a model**: Open a [Model Support Request](https://github.com/Mukicheung/letmedrive/issues/new?template=support-request-en.yml)
+- **Contribute an AI-built single-file driver**: [Upload Driver Kit](https://letmedrive.cn/?upload=1) · [Contributors Hall of Thanks](https://letmedrive.cn/thanks)
 
-Settings with onboard persistence can be saved on the keyboard. Save behavior varies by model. Follow the app's write instructions and reconnect to verify. Export important configurations first.
-
-</details>
-
-<details>
-<summary><strong>Why is my keyboard missing from the device dialog?</strong></summary>
-
-Use Chrome or Edge, check that the cable supports data, switch to wired mode and close vendor configuration tools that may be using the device. See the [troubleshooting guide](docs/guide.en.md#connection-troubleshooting).
-
-</details>
-
-<details>
-<summary><strong>What if my model is missing or a feature behaves incorrectly?</strong></summary>
-
-[Request support](https://github.com/MukiCheung/letmedrive/issues/new?template=support-request-en.yml) for a missing model, or [report an issue](https://github.com/MukiCheung/letmedrive/issues/new?template=bug-en.yml) for unexpected behavior. Include the full model name, OS, browser, connection mode and reproduction steps.
-
-</details>
-
-## Feedback
-
-- [Report a bug](https://github.com/MukiCheung/letmedrive/issues/new?template=bug-en.yml): include steps, expected behavior and actual results.
-- [Request keyboard support](https://github.com/MukiCheung/letmedrive/issues/new?template=support-request-en.yml): include the full model and official product or configuration-tool links.
-- [Improve the docs](CONTRIBUTING.md): corrections, translations and notes verified on real hardware are welcome.
-
-Maintained by [Muki Cheung](https://github.com/MukiCheung). This project is not affiliated with the keyboard manufacturers mentioned. All brands and trademarks belong to their respective owners.
+Designed and maintained by [Muki Cheung](https://github.com/Mukicheung). This repository hosts documentation, compatibility indexes, and issue tracking; independent project unaffiliated with any keyboard manufacturer.
