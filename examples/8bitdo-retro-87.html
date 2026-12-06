@@ -699,7 +699,7 @@ export const driverHooks = {
     return out;
   },
   async writeKey(t, ctx, _layer, keyId, action) {
-    const key = ctx.keyById[keyId]; if (!key) throw new Error('未知按键：' + keyId);
+    const key = Object.hasOwn(ctx.keyById, keyId) ? ctx.keyById[keyId] : null; if (!key) throw new Error('未知按键：' + keyId);
     await ensureProfile(t, ctx);
     await attn(t, ctx);
     await ok(t, ctx, [0xfa, 0x03, 0x0c, 0x00, 0xaa, 0x09, 0x71, key.slot, ...encodeAct(action, key, ctx)]);
@@ -850,7 +850,14 @@ const KEYS = {
   leftalt:{label:'Alt',usage:0xe2,modBit:4}, space:{label:'Space',usage:0x2c}, rightalt:{label:'RAlt',usage:0xe6,modBit:64},
   fn:{label:'Fn',usage:0}, rightctrl:{label:'RCtrl',usage:0xe4,modBit:16}, printscreen:{label:'PrtSc',usage:0x46}, prtsc:{label:'PrtSc',usage:0x46}, scrolllock:{label:'ScrLk',usage:0x47}, scrlk:{label:'ScrLk',usage:0x47}, pause:{label:'Pause',usage:0x48}, insert:{label:'Ins',usage:0x49}, ins:{label:'Ins',usage:0x49}, delete:{label:'Del',usage:0x4c}, del:{label:'Del',usage:0x4c}, apostrophe:{label:"'",usage:0x34}, dot:{label:'.',usage:0x37}, rightmeta:{label:'Super B',usage:0xe7,modBit:128}, menu:{label:'Super A',usage:0x65},
   home:{label:'Home',usage:0x4a}, end:{label:'End',usage:0x4d}, pageup:{label:'PgUp',usage:0x4b}, pagedown:{label:'PgDn',usage:0x4e},
-  up:{label:'↑',usage:0x52}, down:{label:'↓',usage:0x51}, left:{label:'←',usage:0x50}, right:{label:'→',usage:0x4f}
+  up:{label:'↑',usage:0x52}, down:{label:'↓',usage:0x51}, left:{label:'←',usage:0x50}, right:{label:'→',usage:0x4f},
+  numlock:{label:'Num',usage:0x53}, kpslash:{label:'KP/',usage:0x54}, kpasterisk:{label:'KP*',usage:0x55}, kpminus:{label:'KP-',usage:0x56},
+  kpplus:{label:'KP+',usage:0x57}, kpenter:{label:'KP↵',usage:0x58}, kp1:{label:'KP1',usage:0x59}, kp2:{label:'KP2',usage:0x5a},
+  kp3:{label:'KP3',usage:0x5b}, kp4:{label:'KP4',usage:0x5c}, kp5:{label:'KP5',usage:0x5d}, kp6:{label:'KP6',usage:0x5e},
+  kp7:{label:'KP7',usage:0x5f}, kp8:{label:'KP8',usage:0x60}, kp9:{label:'KP9',usage:0x61}, kp0:{label:'KP0',usage:0x62}, kpdot:{label:'KP.',usage:0x63},
+  f13:{label:'F13',usage:0x68}, f14:{label:'F14',usage:0x69}, f15:{label:'F15',usage:0x6a}, f16:{label:'F16',usage:0x6b},
+  f17:{label:'F17',usage:0x6c}, f18:{label:'F18',usage:0x6d}, f19:{label:'F19',usage:0x6e}, f20:{label:'F20',usage:0x6f},
+  f21:{label:'F21',usage:0x70}, f22:{label:'F22',usage:0x71}, f23:{label:'F23',usage:0x72}, f24:{label:'F24',usage:0x73}
 };
 const BY_USAGE = Object.fromEntries(Object.entries(KEYS).filter(([,v])=>v.usage).map(([k,v])=>[v.usage,k]));
 const $ = id => document.getElementById(id);
@@ -869,28 +876,45 @@ function appendLog(dir, id, bytes) {
   el.textContent = (line + '\n' + (el.textContent === '等待连接或运行自检…' ? '' : el.textContent)).slice(0, 18000);
 }
 
+const withIoTimeout = (p, ms = 5000, msg = '设备通信超时') => new Promise((ok, fail) => {
+  const tm = setTimeout(() => fail(new Error(msg)), ms);
+  Promise.resolve(p).then(v => { clearTimeout(tm); ok(v); }, e => { clearTimeout(tm); fail(e); });
+});
+
 class Transport {
   constructor(device, log = appendLog) {
-    this.device = device; this.log = log; this.waiters = [];
+    this.device = device; this.log = log; this.waiters = []; this.closed = false; this.q = Promise.resolve();
     this._on = e => {
-      const data = u8(e.data), i = this.waiters.findIndex(w => w.match(e.reportId, data));
+      const data = u8(e.data), i = this.waiters.findIndex(w => { try { return w.match(e.reportId, data); } catch { return false; } });
       if (i >= 0) { const [w] = this.waiters.splice(i, 1); this.log('←', e.reportId, data); w.ok(data); }
       else this.log('←(未匹配)', e.reportId, data);
     };
   }
-  async open() { if (!this.device.opened) await this.device.open(); this.device.addEventListener('inputreport', this._on); }
-  async close() { this.device.removeEventListener('inputreport', this._on); try { if (this.device.opened) await this.device.close(); } catch {} }
+  exclusive(fn) {
+    const run = this.q.then(fn, fn);
+    this.q = run.catch(() => {});
+    return run;
+  }
+  async open() { this.closed = false; if (!this.device.opened) await withIoTimeout(this.device.open(), 5000, '打开设备超时'); this.device.addEventListener('inputreport', this._on); }
+  async close() {
+    this.closed = true;
+    this.device.removeEventListener('inputreport', this._on);
+    const pending = this.waiters.splice(0);
+    for (const w of pending) w.fail(new Error('设备连接已关闭'));
+    try { if (this.device.opened) await withIoTimeout(this.device.close(), 3000, '关闭设备超时'); } catch {}
+  }
   wait(match, { timeout = 1500, soft = false } = {}) {
+    if (this.closed) return soft ? Promise.resolve(null) : Promise.reject(new Error('设备连接已关闭'));
     return new Promise((ok, fail) => {
       const w = { match, ok: d => { clearTimeout(tm); ok(d); }, fail: e => { clearTimeout(tm); fail(e); } };
       const tm = setTimeout(() => { this.waiters = this.waiters.filter(x => x !== w); soft ? ok(null) : fail(new Error('等待设备回应超时')); }, timeout);
       this.waiters.push(w);
     });
   }
-  async write(id, data) { const b = u8(data); this.log('→', id, b); await this.device.sendReport(id, b); }
-  async setFeature(id, data) { const b = u8(data); this.log('⇢', id, b); await this.device.sendFeatureReport(id, b); }
-  async getFeature(id) { const b = u8(await this.device.receiveFeatureReport(id)); this.log('⇠', id, b); return b; }
-  async request(id, data, match, opts) { const p = this.wait(match, opts); p.catch(() => {}); await this.write(id, data); return await p; }
+  async write(id, data) { if (this.closed) throw new Error('设备连接已关闭'); const b = u8(data); this.log('→', id, b); await withIoTimeout(this.device.sendReport(id, b)); }
+  async setFeature(id, data) { return this.exclusive(async () => { if (this.closed) throw new Error('设备连接已关闭'); const b = u8(data); this.log('⇢', id, b); await withIoTimeout(this.device.sendFeatureReport(id, b)); }); }
+  async getFeature(id) { return this.exclusive(async () => { if (this.closed) throw new Error('设备连接已关闭'); const b = u8(await withIoTimeout(this.device.receiveFeatureReport(id))); this.log('⇠', id, b); return b; }); }
+  request(id, data, match, opts) { return this.exclusive(async () => { const p = this.wait(match, opts); p.catch(() => {}); await this.write(id, data); return await p; }); }
 }
 
 class MockHIDDevice extends EventTarget {
@@ -907,38 +931,60 @@ class MockHIDDevice extends EventTarget {
   }
   async sendReport(id, data) { await this.fw.onOutput?.(id, u8(data), this); }
   async sendFeatureReport(id, data) { await this.fw.onFeature?.(id, u8(data), this); }
-  async receiveFeatureReport(id) { const b = u8(await this.fw.getFeature(id, this)); return new DataView(b.buffer, b.byteOffset, b.byteLength); }
+  async receiveFeatureReport(id) { const raw = await this.fw.getFeature?.(id, this); const b = raw ? u8(raw) : new Uint8Array(0); return new DataView(b.buffer, b.byteOffset, b.byteLength); }
 }
 
-const manifest = JSON.parse($('lmd-manifest').textContent);
-const protoUrl = URL.createObjectURL(new Blob([$('lmd-protocol').textContent], { type: 'text/javascript' }));
-const { driverHooks: hooks } = await import(protoUrl);
-URL.revokeObjectURL(protoUrl);
+let manifest, hooks;
+try {
+  manifest = JSON.parse($('lmd-manifest').textContent);
+  const protoUrl = URL.createObjectURL(new Blob([$('lmd-protocol').textContent], { type: 'text/javascript' }));
+  try { ({ driverHooks: hooks } = await import(protoUrl)); }
+  finally { URL.revokeObjectURL(protoUrl); }
+} catch (bootErr) {
+  $('titleName').textContent = '驱动模板解析失败';
+  $('testReport').textContent = '✖ 解析 #lmd-manifest 或 #lmd-protocol 出错：\n' + (bootErr?.stack || bootErr?.message || String(bootErr));
+  throw bootErr;
+}
 const flatKeys = (manifest.layout?.rows || []).flat().filter(k => k && k.k);
 const makeCtx = (model, fast = false) => ({
   model, manifest, keys: flatKeys, keyById: Object.fromEntries(flatKeys.map(k => [k.k, k])),
   state: {}, pad, sleep: ms => fast ? Promise.resolve() : new Promise(r => setTimeout(r, ms)),
   KEYS, BY_USAGE, isModUsage: u => u >= 0xe0 && u <= 0xe7,
-  actionFromName: (n, mods = 0) => KEYS[n] ? { type: 'key', usage: KEYS[n].usage, mods } : { type: 'none' }
+  actionFromName: (n, mods = 0) => Object.hasOwn(KEYS, n) && KEYS[n].usage ? { type: 'key', usage: KEYS[n].usage, mods } : { type: 'none' }
 });
 
 $('titleName').textContent = `${manifest.name}（${manifest.id}）`;
 const targetSel = $('selTargetKey');
-targetSel.innerHTML = `<option value="none">禁用按键</option><option value="vol_up">媒体：音量+</option><option value="vol_dn">媒体：音量-</option>` +
-  Object.entries(KEYS).filter(([,v])=>v.usage).map(([k,v])=>`<option value="key:${v.usage}">${v.label} (${k})</option>`).join('');
+{
+  const mkOpt = (val, txt) => { const op = document.createElement('option'); op.value = val; op.textContent = txt; return op; };
+  const opts = [mkOpt('none', '禁用按键'), mkOpt('vol_up', '媒体：音量+'), mkOpt('vol_dn', '媒体：音量-')];
+  for (const [k, v] of Object.entries(KEYS)) if (v.usage) opts.push(mkOpt(`key:${v.usage}`, `${v.label} (${k})`));
+  targetSel.replaceChildren(...opts);
+}
 
-let curTr = null, curCtx = null, curLayer = 0, curMaps = {}, selectedKey = null;
+let curTr = null, curCtx = null, curDev = null, curLayer = 0, curMaps = {}, selectedKey = null;
+
+function setWriteControlsEnabled(connected) {
+  const canRemap = !!(connected && manifest.caps?.remap && hooks.writeKey);
+  $('btnBackup').disabled = !connected;
+  $('btnRestore').disabled = !connected;
+  $('btnResetKeys').disabled = !(connected && manifest.caps?.remap && hooks.resetKeymap);
+  $('btnSaveLight').disabled = !(connected && manifest.caps?.lighting && hooks.writeLighting);
+  $('btnApplyKey').disabled = !canRemap;
+  if (!canRemap) $('remapBar').hidden = true;
+}
 
 function actionText(a) {
   if (!a || a.type === 'default') return '';
   if (a.type === 'none') return '禁用';
   if (a.type === 'consumer') return '媒体 0x' + a.usage.toString(16);
-  if (a.type === 'key') { const n = BY_USAGE[a.usage]; return (a.mods ? 'Mod+' : '') + (n ? KEYS[n].label : '0x' + a.usage.toString(16)); }
+  if (a.type === 'key') { const n = BY_USAGE[a.usage]; return (a.mods ? 'Mod+' : '') + (n && Object.hasOwn(KEYS, n) ? KEYS[n].label : '0x' + a.usage.toString(16)); }
   return a.label || a.type;
 }
 
 function renderBoard() {
-  const host = $('kbHost'); host.innerHTML = '';
+  const host = $('kbHost'); host.replaceChildren();
+  const canRemap = !!(manifest.caps?.remap && hooks.writeKey);
   for (const row of manifest.layout?.rows || []) {
     const rEl = document.createElement('div'); rEl.className = 'kr';
     for (const k of row) {
@@ -946,14 +992,19 @@ function renderBoard() {
       const b = document.createElement('button'); b.type = 'button';
       const w = Math.round((k.u || k.w || 1) * 43 + ((k.u || k.w || 1) - 1) * 4);
       b.style.width = w + 'px';
-      const def = KEYS[k.std || k.k];
-      const mapped = curMaps[k.k];
+      const kLookup = k.std || k.k;
+      const def = Object.hasOwn(KEYS, kLookup) ? KEYS[kLookup] : null;
+      const mapped = Object.hasOwn(curMaps, k.k) ? curMaps[k.k] : null;
       const isDiff = mapped && mapped.type !== 'default' && !(k.std === null && mapped.type === 'none') && !(mapped.type === 'key' && !mapped.mods && def && mapped.usage === def.usage);
       b.className = 'key' + (selectedKey === k.k ? ' sel' : '') + (isDiff ? ' mapped' : '');
       const mainLbl = document.createElement('span'); mainLbl.textContent = k.label || def?.label || k.k;
       b.append(mainLbl);
       if (isDiff) { const sm = document.createElement('small'); sm.textContent = actionText(mapped); b.append(sm); }
-      b.onclick = () => { selectedKey = k.k; $('selKeyLabel').textContent = `${mainLbl.textContent} (slot=${k.slot})`; $('remapBar').hidden = false; renderBoard(); };
+      b.onclick = () => {
+        if (!canRemap) { toast('该键盘声明不支持改键'); return; }
+        selectedKey = k.k; $('selKeyLabel').textContent = `${mainLbl.textContent} (slot=${k.slot})`;
+        $('remapBar').hidden = !curTr; renderBoard();
+      };
       rEl.append(b);
     }
     host.append(rEl);
@@ -962,23 +1013,52 @@ function renderBoard() {
 
 function initControls() {
   const layers = manifest.caps?.remap?.layers || 1;
-  $('selLayer').innerHTML = Array.from({ length: layers }, (_, i) => `<option value="${i}">${manifest.caps?.remap?.layerNames?.[i] || ('层 ' + i)}</option>`).join('');
-  $('selLayer').onchange = async () => { curLayer = +$('selLayer').value; if (curTr) { curMaps = await hooks.readKeymap(curTr, curCtx, curLayer); renderBoard(); } };
-  const modes = manifest.caps?.lighting?.modes || [];
-  $('ltMode').innerHTML = modes.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
-  const setHost = $('setRows'); setHost.innerHTML = '';
+  $('selLayer').replaceChildren(...Array.from({ length: layers }, (_, i) => {
+    const op = document.createElement('option'); op.value = String(i);
+    op.textContent = manifest.caps?.remap?.layerNames?.[i] || ('层 ' + i);
+    return op;
+  }));
+  $('selLayer').onchange = async () => {
+    curLayer = +$('selLayer').value;
+    if (curTr && manifest.caps?.remap && hooks.readKeymap) {
+      try { curMaps = await hooks.readKeymap(curTr, curCtx, curLayer); renderBoard(); }
+      catch (e) { toast(e.message || String(e)); }
+    }
+  };
+  const lightCfg = manifest.caps?.lighting;
+  const modes = lightCfg?.modes || [];
+  $('ltMode').replaceChildren(...modes.map(m => {
+    const op = document.createElement('option'); op.value = String(m.id); op.textContent = m.name; return op;
+  }));
+  if (Array.isArray(lightCfg?.brightness)) { $('ltBri').min = String(lightCfg.brightness[0]); $('ltBri').max = String(lightCfg.brightness[1]); $('ltBri').value = String(lightCfg.brightness[1]); }
+  if (Array.isArray(lightCfg?.speed)) { $('ltSpd').min = String(lightCfg.speed[0]); $('ltSpd').max = String(lightCfg.speed[1]); $('ltSpd').value = String(Math.round((lightCfg.speed[0] + lightCfg.speed[1]) / 2)); }
+  $('lightSec').hidden = !lightCfg;
+
+  const setHost = $('setRows'); setHost.replaceChildren();
   for (const s of manifest.caps?.settings || []) {
     const row = document.createElement('div'); row.className = 'row';
     const lbl = document.createElement('label'); lbl.textContent = s.name + ' ';
     if (s.type === 'select') {
-      const sel = document.createElement('select'); sel.dataset.sid = s.id;
+      const sel = document.createElement('select'); sel.dataset.sid = s.id; sel.dataset.stype = 'select';
       for (const o of s.options || []) { const op = document.createElement('option'); op.value = JSON.stringify(o.value); op.textContent = o.name; sel.append(op); }
-      sel.onchange = async () => { if (!curTr) return; await hooks.writeSetting(curTr, curCtx, s.id, JSON.parse(sel.value)); toast('设置已写入'); };
+      sel.onchange = async () => { if (!curTr || !hooks.writeSetting) return; try { await hooks.writeSetting(curTr, curCtx, s.id, JSON.parse(sel.value)); toast('设置已写入'); } catch (e) { toast(e.message || String(e)); } };
       lbl.append(sel);
+    } else if (s.type === 'toggle') {
+      const chk = document.createElement('input'); chk.type = 'checkbox'; chk.dataset.sid = s.id; chk.dataset.stype = 'toggle';
+      chk.onchange = async () => { if (!curTr || !hooks.writeSetting) return; try { await hooks.writeSetting(curTr, curCtx, s.id, chk.checked); toast('设置已写入'); } catch (e) { toast(e.message || String(e)); } };
+      lbl.append(chk);
+    } else if (s.type === 'range' || s.type === 'number') {
+      const inp = document.createElement('input'); inp.type = 'number'; inp.dataset.sid = s.id; inp.dataset.stype = 'number';
+      if (s.min != null) inp.min = String(s.min);
+      if (s.max != null) inp.max = String(s.max);
+      if (s.step != null) inp.step = String(s.step);
+      inp.style.width = '88px';
+      inp.onchange = async () => { if (!curTr || !hooks.writeSetting) return; try { await hooks.writeSetting(curTr, curCtx, s.id, +inp.value); toast('设置已写入'); } catch (e) { toast(e.message || String(e)); } };
+      lbl.append(inp);
     }
     row.append(lbl); setHost.append(row);
   }
-  if (!manifest.caps?.lighting) { $('lightSec').style.display = 'none'; $('lightSec').parentElement.style.gridTemplateColumns = '1fr'; }
+  setWriteControlsEnabled(false);
   renderBoard();
 }
 initControls();
@@ -990,39 +1070,91 @@ async function reloadDeviceUI() {
     if (lt.mode != null) $('ltMode').value = String(lt.mode);
     if (lt.brightness != null) $('ltBri').value = String(lt.brightness);
     if (lt.speed != null) $('ltSpd').value = String(lt.speed);
-    if (lt.color) $('ltCol').value = lt.color;
+    if (lt.color && /^#[0-9a-fA-F]{6}$/.test(lt.color)) $('ltCol').value = lt.color;
   }
   if (manifest.caps?.settings?.length && hooks.readSettings) {
     const st = await hooks.readSettings(curTr, curCtx);
     for (const el of document.querySelectorAll('[data-sid]')) {
+      if (!Object.hasOwn(st, el.dataset.sid)) continue;
       const v = st[el.dataset.sid];
-      if (v !== undefined) el.value = JSON.stringify(v);
+      if (el.dataset.stype === 'toggle') el.checked = !!v;
+      else if (el.dataset.stype === 'number') el.value = String(v);
+      else el.value = JSON.stringify(v);
     }
   }
   renderBoard();
 }
 
+async function detachCurrent(reason = '未连接') {
+  const old = curTr; curTr = null; curCtx = null; curDev = null; curMaps = {};
+  setWriteControlsEnabled(false);
+  $('connStatus').textContent = reason;
+  renderBoard();
+  if (old) await old.close();
+}
+
+if (typeof navigator.hid?.addEventListener === 'function') {
+  navigator.hid.addEventListener('disconnect', e => {
+    if (curDev && e.device === curDev) { toast('键盘已断开连接'); detachCurrent('已断开'); }
+  });
+}
+
 async function attachDevice(dev, model, isSim = false) {
-  if (curTr) await curTr.close();
-  curTr = new Transport(dev); await curTr.open();
-  curCtx = makeCtx(model, isSim);
-  const hs = await hooks.handshake(curTr, curCtx);
+  await detachCurrent('连接握手中…');
+  const tr = new Transport(dev);
+  const ctx = makeCtx(model, isSim);
+  let hs;
+  try {
+    await tr.open();
+    hs = await hooks.handshake(tr, ctx);
+  } catch (err) {
+    await tr.close();
+    $('connStatus').textContent = '握手未通过';
+    throw err;
+  }
+  curTr = tr; curCtx = ctx; curDev = dev;
   $('connStatus').textContent = `${isSim ? '模拟固件' : '真机已连接'} · ${manifest.name}${hs?.firmware ? ' (FW ' + hs.firmware + ')' : ''}`;
-  $('btnBackup').disabled = $('btnRestore').disabled = $('btnResetKeys').disabled = $('btnSaveLight').disabled = false;
+  setWriteControlsEnabled(true);
   await reloadDeviceUI();
+}
+
+function parseHexNum(v) { return typeof v === 'number' ? v : parseInt(String(v).replace(/^0x/i, ''), 16); }
+function matchDeviceAndIdentity(ds) {
+  const blockedPids = new Set((manifest.excludeBootloaderPids || []).map(parseHexNum).filter(Number.isFinite));
+  const ids = manifest.identities || [];
+  for (const d of ds) {
+    if (blockedPids.has(d.productId)) continue;
+    for (const id of ids) {
+      if (d.vendorId !== parseHexNum(id.vid) || d.productId !== parseHexNum(id.pid)) continue;
+      const up = id.port?.usagePage, u = id.port?.usage;
+      if (up != null || u != null) {
+        const hasCol = (d.collections || []).some(c => (up == null || c.usagePage === up) && (u == null || c.usage === u));
+        if (!hasCol) continue;
+      }
+      return { dev: d, identity: id };
+    }
+  }
+  const nonBoot = ds.find(d => !blockedPids.has(d.productId));
+  if (!nonBoot) throw new Error('拒绝连接：所选设备命中了 Bootloader 保护名单');
+  if (ids.length) throw new Error('未匹配到配置接口（请确认选择了正确的键盘配置口）');
+  return { dev: nonBoot, identity: ids[0] || {} };
 }
 
 $('btnConnect').onclick = async () => {
   try {
     if (!navigator.hid) throw new Error('请使用桌面版 Chrome 或 Edge 浏览器打开');
-    const filters = (manifest.identities || []).map(x => ({
-      vendorId: parseInt(x.vid, 16), productId: parseInt(x.pid, 16),
-      ...(x.port?.usagePage ? { usagePage: x.port.usagePage } : {}),
-      ...(x.port?.usage ? { usage: x.port.usage } : {})
-    }));
+    const blockedPids = new Set((manifest.excludeBootloaderPids || []).map(parseHexNum).filter(Number.isFinite));
+    const filters = (manifest.identities || [])
+      .filter(x => !blockedPids.has(parseHexNum(x.pid)))
+      .map(x => ({
+        vendorId: parseHexNum(x.vid), productId: parseHexNum(x.pid),
+        ...(x.port?.usagePage ? { usagePage: x.port.usagePage } : {}),
+        ...(x.port?.usage ? { usage: x.port.usage } : {})
+      }));
     const ds = await navigator.hid.requestDevice({ filters });
     if (!ds.length) return;
-    await attachDevice(ds[0], manifest.identities[0], false);
+    const { dev, identity } = matchDeviceAndIdentity(ds);
+    await attachDevice(dev, identity, false);
     toast('真机握手成功，请先点击「导出当前备份」留底后再改键');
   } catch (e) { toast(e.message || String(e)); }
 };
@@ -1036,26 +1168,37 @@ $('btnSelfTest').onclick = async () => {
     await attachDevice(dev, manifest.identities[0], true);
     out.push('✓ 1. simulate() 模拟固件启动与 handshake() 只读握手通过');
     if (manifest.caps?.remap && hooks.writeKey && hooks.readKeymap) {
-      const k0 = flatKeys[0];
-      await hooks.writeKey(curTr, curCtx, 0, k0.k, { type: 'key', usage: 0x06, mods: 1 });
-      const m = await hooks.readKeymap(curTr, curCtx, 0);
-      if (m[k0.k]?.usage !== 0x06 || m[k0.k]?.mods !== 1) throw new Error(`改键读回不一致：期望 usage=6,mods=1，实际 ${JSON.stringify(m[k0.k])}`);
-      out.push(`✓ 2. 改键写读回闭环通过（按键 ${k0.k} → Ctrl+C）`);
+      const k0 = flatKeys.find(k => !k.lock && k.std !== null) || flatKeys[0];
+      if (k0) {
+        const useMods = (manifest.caps.remap.kinds || []).includes('mods') || (manifest.caps.remap.maxMods || 0) > 0 ? 1 : 0;
+        await hooks.writeKey(curTr, curCtx, 0, k0.k, { type: 'key', usage: 0x06, mods: useMods });
+        const m = await hooks.readKeymap(curTr, curCtx, 0);
+        if (m[k0.k]?.usage !== 0x06 || (m[k0.k]?.mods || 0) !== useMods) throw new Error(`改键读回不一致：期望 usage=6,mods=${useMods}，实际 ${JSON.stringify(m[k0.k])}`);
+        out.push(`✓ 2. 改键写读回闭环通过（按键 ${k0.k} → ${useMods ? 'Ctrl+C' : 'C'}）`);
+      }
       if (hooks.resetKeymap) { await hooks.resetKeymap(curTr, curCtx); out.push('✓ 3. resetKeymap() 恢复默认通过'); }
     }
     if (manifest.caps?.lighting && hooks.writeLighting && hooks.readLighting) {
-      await hooks.writeLighting(curTr, curCtx, { mode: 2, brightness: 3, speed: 4, color: '#ff3366', rainbow: false });
+      const lc = manifest.caps.lighting, modes = lc.modes || [];
+      const pickMode = modes.find(m => m.color && m.brightness !== false) || modes.find(m => m.id !== 0) || modes[0] || { id: 1 };
+      const briRange = Array.isArray(lc.brightness) ? lc.brightness : [0, 4];
+      const spdRange = Array.isArray(lc.speed) ? lc.speed : [0, 4];
+      const testBri = Math.min(briRange[1], Math.max(briRange[0], briRange[1] > briRange[0] ? briRange[1] - 1 : briRange[0]));
+      const testSpd = Math.min(spdRange[1], Math.max(spdRange[0], Math.floor((spdRange[0] + spdRange[1]) / 2)));
+      const testColor = '#2997ff';
+      await hooks.writeLighting(curTr, curCtx, { mode: pickMode.id, brightness: testBri, speed: testSpd, color: testColor, rainbow: false });
       const lt = await hooks.readLighting(curTr, curCtx);
-      if (lt.brightness !== 3 || lt.color?.toLowerCase() !== '#ff3366') throw new Error('灯光写读回不一致：' + JSON.stringify(lt));
-      out.push('✓ 4. 灯光写读回闭环通过（#ff3366 / 亮度 3）');
+      if (Array.isArray(lc.brightness) && pickMode.brightness !== false && lt.brightness !== testBri) throw new Error('灯光亮度读回不一致：' + JSON.stringify(lt));
+      if (lc.color && pickMode.color && lt.color && lt.color.toLowerCase() !== testColor) throw new Error('灯光颜色读回不一致：' + JSON.stringify(lt));
+      out.push(`✓ 4. 灯光写读回闭环通过（模式 ${pickMode.id} / 亮度 ${testBri}）`);
     }
     if (manifest.caps?.settings?.length && hooks.writeSetting && hooks.readSettings) {
       const s0 = manifest.caps.settings[0];
-      if (s0.options?.length) {
-        const targetVal = s0.options[0].value;
+      const targetVal = s0.type === 'toggle' ? true : s0.type === 'range' || s0.type === 'number' ? (s0.max ?? s0.min ?? 1) : s0.options?.[0]?.value;
+      if (targetVal !== undefined) {
         await hooks.writeSetting(curTr, curCtx, s0.id, targetVal);
         const rs = await hooks.readSettings(curTr, curCtx);
-        if (rs[s0.id] !== targetVal) throw new Error('设置写读回不一致');
+        if (rs[s0.id] !== targetVal) throw new Error(`设置项 ${s0.id} 写读回不一致：期望 ${targetVal}，实际 ${rs[s0.id]}`);
         out.push(`✓ 5. 设置项 ${s0.id} 写读回闭环通过`);
       }
     }
@@ -1071,12 +1214,12 @@ $('btnSelfTest').onclick = async () => {
 };
 
 $('btnApplyKey').onclick = async () => {
-  if (!curTr || !selectedKey) return;
+  if (!curTr || !selectedKey || !hooks.writeKey) return;
   try {
     const v = targetSel.value;
     const act = v === 'none' ? { type: 'none' } : v === 'vol_up' ? { type: 'consumer', usage: 0xe9 } : v === 'vol_dn' ? { type: 'consumer', usage: 0xea } : { type: 'key', usage: +v.split(':')[1], mods: 0 };
     await hooks.writeKey(curTr, curCtx, curLayer, selectedKey, act);
-    curMaps = await hooks.readKeymap(curTr, curCtx, curLayer);
+    if (hooks.readKeymap) curMaps = await hooks.readKeymap(curTr, curCtx, curLayer);
     renderBoard(); toast('按键已写入并读回确认');
   } catch (e) { toast(e.message || String(e)); }
 };
@@ -1098,15 +1241,16 @@ $('btnBackup').onclick = async () => {
   if (!curTr) return;
   try {
     const layers = {};
-    for (let l = 0; l < (manifest.caps?.remap?.layers || 1); l++) layers[l] = hooks.readKeymap ? await hooks.readKeymap(curTr, curCtx, l) : {};
+    for (let l = 0; l < (manifest.caps?.remap?.layers || 1); l++) layers[l] = hooks.readKeymap && manifest.caps?.remap ? await hooks.readKeymap(curTr, curCtx, l) : {};
     const snap = {
       app: 'Let Me Drive Agent Kit Backup', id: manifest.id, date: new Date().toISOString(), layers,
       lighting: hooks.readLighting && manifest.caps?.lighting ? await hooks.readLighting(curTr, curCtx) : null,
       settings: hooks.readSettings && manifest.caps?.settings?.length ? await hooks.readSettings(curTr, curCtx) : null
     };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' }));
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' }));
-    a.download = `${manifest.id}-backup-${snap.date.slice(0, 10)}.json`; a.click();
+    a.href = url; a.download = `${manifest.id}-backup-${snap.date.slice(0, 10)}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast('当前键盘配置已备份下载');
   } catch (e) { toast('备份失败：' + (e.message || String(e))); }
 };
@@ -1116,11 +1260,24 @@ $('fileRestore').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f || !curTr) return;
   try {
     const snap = JSON.parse(await f.text());
-    for (const [l, map] of Object.entries(snap.layers || {})) {
-      for (const [k, act] of Object.entries(map)) await hooks.writeKey(curTr, curCtx, +l, k, act);
+    if (!snap || snap.app !== 'Let Me Drive Agent Kit Backup') throw new Error('不是有效的本地调试台备份文件');
+    if (snap.id !== manifest.id) throw new Error(`备份型号（${snap.id || '?'}）与当前驱动（${manifest.id}）不一致`);
+    const maxLayers = manifest.caps?.remap?.layers || 1;
+    if (snap.layers && typeof snap.layers === 'object' && manifest.caps?.remap && hooks.writeKey) {
+      for (const [l, map] of Object.entries(snap.layers)) {
+        const li = Number(l);
+        if (!Number.isInteger(li) || li < 0 || li >= maxLayers || !map || typeof map !== 'object') continue;
+        for (const [k, act] of Object.entries(map)) {
+          if (!Object.hasOwn(curCtx.keyById, k) || !act || typeof act !== 'object') continue;
+          await hooks.writeKey(curTr, curCtx, li, k, act);
+        }
+      }
     }
-    if (snap.lighting && hooks.writeLighting) await hooks.writeLighting(curTr, curCtx, snap.lighting);
-    if (snap.settings && hooks.writeSetting) for (const [k, v] of Object.entries(snap.settings)) await hooks.writeSetting(curTr, curCtx, k, v);
+    if (snap.lighting && typeof snap.lighting === 'object' && manifest.caps?.lighting && hooks.writeLighting) await hooks.writeLighting(curTr, curCtx, snap.lighting);
+    if (snap.settings && typeof snap.settings === 'object' && manifest.caps?.settings?.length && hooks.writeSetting) {
+      const allowed = new Set(manifest.caps.settings.map(s => s.id));
+      for (const [k, v] of Object.entries(snap.settings)) if (allowed.has(k)) await hooks.writeSetting(curTr, curCtx, k, v);
+    }
     await reloadDeviceUI(); toast('备份已恢复到键盘');
   } catch (err) { toast('恢复失败：' + (err.message || String(err))); }
 };
