@@ -1,6 +1,6 @@
 # 已适配键盘品牌与代表型号目录（272 个品牌 · 4,953 款）
 
-[返回仓库首页](../README.md) · [立即打开网页驱动](https://letmedrive.cn) · [磁轴键盘专区](https://letmedrive.cn/hall-effect) · [Mac 键盘驱动](https://letmedrive.cn/mac-keyboard-driver) · [在线键盘测试](https://letmedrive.cn/keyboard-test)
+[返回仓库首页](../README.md) · [English Brand Directory](brands.en.md) · [English Web Driver](https://letmedrive.cn/en/) · [立即打开网页驱动](https://letmedrive.cn) · [磁轴键盘专区](https://letmedrive.cn/hall-effect) · [Mac 键盘驱动](https://letmedrive.cn/mac-keyboard-driver) · [在线键盘测试](https://letmedrive.cn/keyboard-test)
 
 所有型号均支持在桌面端 Chrome 或 Edge 中免安装直接读写键盘板载配置（Mac / Windows 通用）。点击品牌进入完整型号页，或直接点击具体型号查看硬件标识与在线演示。
 

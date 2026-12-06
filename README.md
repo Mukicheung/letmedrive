@@ -7,7 +7,7 @@
 免下载安装桌面客户端，在 **macOS** 与 **Windows** 上用 Chrome 或 Edge 打开即连即调。  
 已核验支持 **272 个品牌 · 4,953 款机械键盘与磁轴键盘**（含 **441 款磁轴 RT 键盘**）。
 
-**简体中文** · [English](README.en.md)
+**简体中文** · [**English README**](README.en.md) · [**English Web Driver (`letmedrive.cn/en/`)**](https://letmedrive.cn/en/) · [**English Brand Index**](docs/brands.en.md)
 
 [**打开网页驱动**](https://letmedrive.cn) · [**磁轴 RT 专区**](https://letmedrive.cn/hall-effect) · [**Mac 键盘驱动**](https://letmedrive.cn/mac-keyboard-driver) · [**在线键盘测试**](https://letmedrive.cn/keyboard-test) · [**全部 4,953 款型号**](https://letmedrive.cn/keyboards) · [**品牌目录**](docs/brands.md) · [**单键盘开源套件**](agent-kit/) · [**单键盘示例**](examples/)
 

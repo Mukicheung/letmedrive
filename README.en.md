@@ -9,11 +9,11 @@ Verified across **272 brands · 4,953 mechanical & Hall-effect keyboards** (incl
 
 [简体中文](README.md) · **English**
 
-[**Open Web Driver**](https://letmedrive.cn) · [**Hall-Effect & RT Hub**](https://letmedrive.cn/hall-effect) · [**macOS Keyboard Driver**](https://letmedrive.cn/mac-keyboard-driver) · [**Online Key Tester**](https://letmedrive.cn/keyboard-test) · [**All 4,953 Models**](https://letmedrive.cn/keyboards) · [**Brand Index**](docs/brands.md) · [**Standalone Examples**](examples/)
+[**Open Web Driver**](https://letmedrive.cn/en/) · [**Hall-Effect & RT Hub**](https://letmedrive.cn/en/hall-effect) · [**macOS Keyboard Driver**](https://letmedrive.cn/en/mac-keyboard-driver) · [**Online Key Tester**](https://letmedrive.cn/en/keyboard-test) · [**All 4,953 Models**](https://letmedrive.cn/en/keyboards) · [**Brand Index**](docs/brands.en.md) · [**Web Driver Guide**](https://letmedrive.cn/en/web-driver) · [**Standalone Examples**](examples/)
 
 <br>
 
-<a href="https://letmedrive.cn">
+<a href="https://letmedrive.cn/en/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.png">
     <img src=".github/assets/hero-light.png" alt="Let Me Drive Universal Web Keyboard Driver" width="100%">
@@ -28,10 +28,10 @@ Verified across **272 brands · 4,953 mechanical & Hall-effect keyboards** (incl
 
 Most mechanical and Hall-effect keyboards ship with heavy Windows-only `.exe` utilities that stay resident in the background — leaving macOS and Linux users without official configuration software at all.
 
-**[Let Me Drive](https://letmedrive.cn)** speaks directly to your keyboard's hardware over browser-native WebHID, unifying 272 brands into a single clean interface:
+**[Let Me Drive](https://letmedrive.cn/en/)** speaks directly to your keyboard's hardware over browser-native WebHID, unifying 272 brands into a single clean interface:
 
 - **Zero install, zero background daemons**: Open the page, configure your board, close the tab.
-- **Native on macOS & Windows**: Identical experience across Apple Silicon (M1–M4), Intel Mac, Windows 10/11, Linux, and ChromeOS ([macOS Driver Guide](https://letmedrive.cn/mac-keyboard-driver)).
+- **Native on macOS & Windows**: Identical experience across Apple Silicon (M1–M4), Intel Mac, Windows 10/11, Linux, and ChromeOS ([macOS Driver Guide](https://letmedrive.cn/en/mac-keyboard-driver)).
 - **True onboard memory**: Keymaps, Fn layers, macros, RGB profiles, and Rapid Trigger curves write straight to onboard flash and persist across any host device.
 - **100% local privacy**: All USB/2.4G communication stays inside your browser — keystrokes are never uploaded.
 
@@ -47,7 +47,7 @@ Most mechanical and Hall-effect keyboards ship with heavy Windows-only `.exe` ut
 <img src=".github/assets/remap.png" alt="Online key remapping and layer configuration" width="100%">
 </td>
 <td width="50%" valign="top">
-<h3><a href="https://letmedrive.cn/hall-effect">Hall-Effect Actuation & Rapid Trigger</a></h3>
+<h3><a href="https://letmedrive.cn/en/hall-effect">Hall-Effect Actuation & Rapid Trigger</a></h3>
 <p>Supports 441 magnetic-switch keyboards with per-key actuation points, Rapid Trigger press/release sensitivity, top/bottom deadzones, calibration, and SOCD / DKS / MT / TGL.</p>
 <img src=".github/assets/magnetic.png" alt="Hall-effect Rapid Trigger and actuation configurator" width="100%">
 </td>
@@ -66,9 +66,9 @@ Most mechanical and Hall-effect keyboards ship with heavy Windows-only `.exe` ut
 </tr>
 </table>
 
-### [Online Keyboard Tester · Chatter Detection & NKRO](https://letmedrive.cn/keyboard-test)
+### [Online Keyboard Tester · Chatter Detection & NKRO](https://letmedrive.cn/en/keyboard-test)
 
-Test any keyboard instantly without WebHID pairing at **[letmedrive.cn/keyboard-test](https://letmedrive.cn/keyboard-test)**: switch between 60% / 65% / 75% / TKL / 104 Full-size layouts, monitor live KPS, verify N-Key Rollover (NKRO), detect switch double-clicking (chatter), and inspect typing heatmaps.
+Test any keyboard instantly without WebHID pairing at **[letmedrive.cn/en/keyboard-test](https://letmedrive.cn/en/keyboard-test)**: switch between 60% / 65% / 75% / TKL / 104 Full-size layouts, monitor live KPS, verify N-Key Rollover (NKRO), detect switch double-clicking (chatter), and inspect typing heatmaps.
 
 <img src=".github/assets/tester.png" alt="Online keyboard tester, chatter detector and heatmap" width="100%">
 
@@ -76,11 +76,11 @@ Test any keyboard instantly without WebHID pairing at **[letmedrive.cn/keyboard-
 
 ## Supported Brands (272 Brands · 4,953 Models)
 
-Jump straight to a brand's verified model list below, or browse the **[Complete 272-Brand Directory (docs/brands.md)](docs/brands.md)**:
+Jump straight to a brand's verified model list below, or browse the **[Complete 272-Brand Directory (docs/brands.en.md)](docs/brands.en.md)**:
 
-[Keychron (402)](https://letmedrive.cn/brand/keychron) · [Royal Kludge / RK (155)](https://letmedrive.cn/brand/royal-kludge) · [AJAZZ (113)](https://letmedrive.cn/brand/ajazz) · [Aula (110)](https://letmedrive.cn/brand/aula) · [Epomaker (102)](https://letmedrive.cn/brand/epomaker) · [Akko (94)](https://letmedrive.cn/brand/akko) · [FL Esports (84)](https://letmedrive.cn/brand/fl-esports) · [DARK ALIEN (74)](https://letmedrive.cn/brand/dark-alien) · [Razer (64)](https://letmedrive.cn/brand/razer) · [ATTACK SHARK (59)](https://letmedrive.cn/brand/attack-shark) · [LANGTU (58)](https://letmedrive.cn/brand/langtu) · [YUNZII (56)](https://letmedrive.cn/brand/yunzii) · [XINMENG (54)](https://letmedrive.cn/brand/xinmeng) · [MCHOSE (53)](https://letmedrive.cn/brand/mchose) · [MonsGeek (47)](https://letmedrive.cn/brand/monsgeek) · [Redragon (47)](https://letmedrive.cn/brand/redragon) · [Dareu (44)](https://letmedrive.cn/brand/dareu) · [ASUS ROG (42)](https://letmedrive.cn/brand/asus) · [EWEADN (40)](https://letmedrive.cn/brand/eweadn) · [VGN (40)](https://letmedrive.cn/brand/vgn) · [Keydous (39)](https://letmedrive.cn/brand/keydous) · [HEXGEARS (37)](https://letmedrive.cn/brand/hexgears) · [MADLIONS (35)](https://letmedrive.cn/brand/madlions) · [NuPhy (34)](https://letmedrive.cn/brand/nuphy) · [ATK (33)](https://letmedrive.cn/brand/atk) · [Valkyrie (33)](https://letmedrive.cn/brand/valkyrie) · [Logitech (31)](https://letmedrive.cn/brand/logitech) · [CHERRY (30)](https://letmedrive.cn/brand/cherry) · [KZZI (30)](https://letmedrive.cn/brand/kzzi) · [Womier (30)](https://letmedrive.cn/brand/womier) · [iRok (29)](https://letmedrive.cn/brand/irok) · [IQUNIX (26)](https://letmedrive.cn/brand/iqunix) · [Wooting](https://letmedrive.cn/brand/wooting) · [DrunkDeer](https://letmedrive.cn/brand/drunkdeer) · [8BitDo](https://letmedrive.cn/brand/8bitdo) · [Dygma](https://letmedrive.cn/brand/dygma) · [LEOBOG](https://letmedrive.cn/brand/leobog)
+[Keychron (402)](https://letmedrive.cn/en/brand/keychron) · [Royal Kludge / RK (155)](https://letmedrive.cn/en/brand/royal-kludge) · [AJAZZ (113)](https://letmedrive.cn/en/brand/ajazz) · [Aula (110)](https://letmedrive.cn/en/brand/aula) · [Epomaker (102)](https://letmedrive.cn/en/brand/epomaker) · [Akko (94)](https://letmedrive.cn/en/keyboards) · [FL Esports (84)](https://letmedrive.cn/en/brand/fl-esports) · [DARK ALIEN (74)](https://letmedrive.cn/en/keyboards) · [Razer (64)](https://letmedrive.cn/en/keyboards) · [ATTACK SHARK (59)](https://letmedrive.cn/en/brand/attack-shark) · [LANGTU (58)](https://letmedrive.cn/en/brand/langtu) · [YUNZII (56)](https://letmedrive.cn/en/brand/yunzii) · [XINMENG (54)](https://letmedrive.cn/en/brand/xinmeng) · [MCHOSE (53)](https://letmedrive.cn/en/brand/mchose) · [MonsGeek (47)](https://letmedrive.cn/en/keyboards) · [Redragon (47)](https://letmedrive.cn/en/brand/redragon) · [Dareu (44)](https://letmedrive.cn/en/brand/dareu) · [ASUS ROG (42)](https://letmedrive.cn/en/keyboards) · [EWEADN (40)](https://letmedrive.cn/en/brand/eweadn) · [VGN (40)](https://letmedrive.cn/en/brand/vgn) · [Keydous (39)](https://letmedrive.cn/en/keyboards) · [HEXGEARS (37)](https://letmedrive.cn/en/keyboards) · [MADLIONS (35)](https://letmedrive.cn/en/keyboards) · [NuPhy (34)](https://letmedrive.cn/en/brand/nuphy) · [ATK (33)](https://letmedrive.cn/en/keyboards) · [Valkyrie (33)](https://letmedrive.cn/en/brand/valkyrie) · [Logitech (31)](https://letmedrive.cn/en/keyboards) · [CHERRY (30)](https://letmedrive.cn/en/keyboards) · [KZZI (30)](https://letmedrive.cn/en/keyboards) · [Womier (30)](https://letmedrive.cn/en/brand/womier) · [iRok (29)](https://letmedrive.cn/en/brand/irok) · [IQUNIX (26)](https://letmedrive.cn/en/brand/iqunix) · [Wooting](https://letmedrive.cn/en/keyboards) · [DrunkDeer](https://letmedrive.cn/en/keyboards) · [8BitDo](https://letmedrive.cn/en/brand/8bitdo) · [Dygma](https://letmedrive.cn/en/brand/dygma) · [LEOBOG](https://letmedrive.cn/en/brand/leobog)
 
-- Live searchable catalog: [https://letmedrive.cn/keyboards](https://letmedrive.cn/keyboards)
+- Live searchable catalog: [https://letmedrive.cn/en/keyboards](https://letmedrive.cn/en/keyboards)
 - LLM & AI Search index: [`llms.txt`](https://letmedrive.cn/llms.txt) · [`llms-full.txt` (with USB `VID:PID` mapping)](https://letmedrive.cn/llms-full.txt)
 
 ---
@@ -88,7 +88,7 @@ Jump straight to a brand's verified model list below, or browse the **[Complete 
 ## Quick Start
 
 1. Connect your keyboard via a data-capable USB cable (on tri-mode boards, flip the physical mode switch to **USB Wired**; selected 2.4G dongles are also supported).
-2. Open **[letmedrive.cn](https://letmedrive.cn)** in desktop **Chrome** or **Edge** (Safari and Firefox do not support WebHID).
+2. Open **[letmedrive.cn/en](https://letmedrive.cn/en/)** in desktop **Chrome** or **Edge** (Safari and Firefox do not support WebHID).
 3. Click **Connect Keyboard**, select your device in the chooser dialog, and start configuring.
 
 Need help connecting? Read the **[Connection & Troubleshooting Guide](docs/guide.en.md)**.
@@ -110,6 +110,6 @@ The [`agent-kit/`](agent-kit/) and [`examples/`](examples/) directories publish 
 
 - **Report a bug**: Click **Feedback** on the site or open a [Bug Issue](https://github.com/Mukicheung/letmedrive/issues/new?template=bug-en.yml)
 - **Request a model**: Open a [Model Support Request](https://github.com/Mukicheung/letmedrive/issues/new?template=support-request-en.yml)
-- **Contribute an AI-built single-file driver**: [Upload Driver Kit](https://letmedrive.cn/?upload=1) · [Contributors Hall of Thanks](https://letmedrive.cn/thanks)
+- **Contribute an AI-built single-file driver**: [Upload Driver Kit](https://letmedrive.cn/en/?upload=1) · [Contributors Hall of Thanks](https://letmedrive.cn/en/thanks)
 
 Designed and maintained by [Muki Cheung](https://github.com/Mukicheung). This repository hosts documentation, compatibility indexes, and issue tracking; independent project unaffiliated with any keyboard manufacturer.
