@@ -9,7 +9,7 @@ Verified across **272 brands · 4,953 mechanical & Hall-effect keyboards** (incl
 
 [简体中文](README.md) · **English**
 
-[**Open Web Driver**](https://letmedrive.cn) · [**Hall-Effect & RT Hub**](https://letmedrive.cn/hall-effect) · [**macOS Keyboard Driver**](https://letmedrive.cn/mac-keyboard-driver) · [**Online Key Tester**](https://letmedrive.cn/keyboard-test) · [**All 4,953 Models**](https://letmedrive.cn/keyboards) · [**Brand Index**](docs/brands.md)
+[**Open Web Driver**](https://letmedrive.cn) · [**Hall-Effect & RT Hub**](https://letmedrive.cn/hall-effect) · [**macOS Keyboard Driver**](https://letmedrive.cn/mac-keyboard-driver) · [**Online Key Tester**](https://letmedrive.cn/keyboard-test) · [**All 4,953 Models**](https://letmedrive.cn/keyboards) · [**Brand Index**](docs/brands.md) · [**Standalone Examples**](examples/)
 
 <br>
 
@@ -92,6 +92,17 @@ Jump straight to a brand's verified model list below, or browse the **[Complete 
 3. Click **Connect Keyboard**, select your device in the chooser dialog, and start configuring.
 
 Need help connecting? Read the **[Connection & Troubleshooting Guide](docs/guide.en.md)**.
+
+---
+
+## Open-Source Single-Keyboard Driver Kit & Examples (`agent-kit/` & `examples/`)
+
+The [`agent-kit/`](agent-kit/) and [`examples/`](examples/) directories publish the exact standalone single-keyboard WebHID driver kit and single-file driver examples used on `letmedrive.cn` (MIT-licensed within `agent-kit/` and `examples/`, zero external dependencies, double-click to run in Chrome or Edge):
+
+- **[`agent-kit/lmd-driver-template.html`](agent-kit/lmd-driver-template.html)**: Official standalone single-keyboard driver workbench template (`#lmd-manifest` + `#lmd-protocol` + built-in firmware simulator self-test + live WebHID console)
+- **[`agent-kit/AGENT-PROMPT.md`](agent-kit/AGENT-PROMPT.md)**: Ready-to-copy prompt specification for Gemini / Claude / Cursor / ChatGPT to generate a verified single-file `.html` driver from vendor packages or USB captures
+- **[`examples/8bitdo-retro-87.html`](examples/8bitdo-retro-87.html)**: 8BitDo Retro 87 single-file driver built on `lmd-driver-template.html` with full readback simulation self-test
+- **[`examples/langtu-lt75.html`](examples/langtu-lt75.html)**: LANGTU LT75 (`05AC:024F`) 5-step Feature Report onboard lighting single-file driver built on `lmd-driver-template.html`
 
 ---
 

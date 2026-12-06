@@ -9,7 +9,7 @@
 
 **简体中文** · [English](README.en.md)
 
-[**打开网页驱动**](https://letmedrive.cn) · [**磁轴 RT 专区**](https://letmedrive.cn/hall-effect) · [**Mac 键盘驱动**](https://letmedrive.cn/mac-keyboard-driver) · [**在线键盘测试**](https://letmedrive.cn/keyboard-test) · [**全部 4,953 款型号**](https://letmedrive.cn/keyboards) · [**品牌目录**](docs/brands.md)
+[**打开网页驱动**](https://letmedrive.cn) · [**磁轴 RT 专区**](https://letmedrive.cn/hall-effect) · [**Mac 键盘驱动**](https://letmedrive.cn/mac-keyboard-driver) · [**在线键盘测试**](https://letmedrive.cn/keyboard-test) · [**全部 4,953 款型号**](https://letmedrive.cn/keyboards) · [**品牌目录**](docs/brands.md) · [**单键盘开源套件**](agent-kit/) · [**单键盘示例**](examples/)
 
 <br>
 
@@ -120,6 +120,17 @@
 
 可以在网页右上角点「提交型号」，在 GitHub 提交[型号适配申请](https://github.com/Mukicheung/letmedrive/issues/new?template=support-request.yml)，或访问 `https://letmedrive.cn/?upload=1` 下载单文件驱动模板与提示词交给 AI 自助生成并上传。
 </details>
+
+---
+
+## 单键盘开源适配套件与示例（`agent-kit/` & `examples/`）
+
+仓库直接公开了 `letmedrive.cn` 线上同款的**单把键盘独立网页驱动模板、AI 适配提示词与单文件驱动示例**（`agent-kit/` 与 `examples/` 目录采用 MIT 许可，零外部依赖，下载双击即可在 Chrome / Edge 中运行）：
+
+- **[`agent-kit/lmd-driver-template.html`](agent-kit/lmd-driver-template.html)**：线上同款单键盘网页驱动标准工作台模板（含 `#lmd-manifest` 接口门禁与键位声明、`#lmd-protocol` 纯协议钩子、模拟固件一键自检与真机读写台）
+- **[`agent-kit/AGENT-PROMPT.md`](agent-kit/AGENT-PROMPT.md)**：直接发给 Gemini / Claude / Cursor / ChatGPT 的完整单键盘适配提示词（配合官方驱动包即可生成单文件 `.html`，实测通过后可在 [`letmedrive.cn/?upload=1`](https://letmedrive.cn/?upload=1) 上传收录）
+- **[`examples/8bitdo-retro-87.html`](examples/8bitdo-retro-87.html)**：基于 `lmd-driver-template.html` 标准架构的八位堂 Retro 87 单文件驱动（内置模拟固件写后读回自检）
+- **[`examples/langtu-lt75.html`](examples/langtu-lt75.html)**：基于 `lmd-driver-template.html` 标准架构的狼途 LANGTU LT75（`05AC:024F`）板载五步调光单文件驱动
 
 ---
 

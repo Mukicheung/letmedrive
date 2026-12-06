@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Let Me Drive · 狼途 LANGTU LT75 单文件网页驱动</title>
+<style>
+:root{--bg:#fff;--bg2:#f5f5f7;--ink:#1d1d1f;--ink2:#6e6e73;--ink3:#86868b;--hair:rgba(0,0,0,.1);--blue:#0071e3;--link:#0066cc;--red:#ff3b30;--warn:#ff9f0a;--deckA:#d9dadc;--deckB:#c9cacd;--deckEdge:#aaaeb2;--ease:cubic-bezier(.28,.11,.32,1)}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--bg2:#161617;--ink:#f5f5f7;--ink2:#a1a1a6;--ink3:#6e6e73;--hair:rgba(255,255,255,.14);--blue:#2997ff;--link:#2997ff;--deckA:#d2d3d7;--deckB:#bcbdc2;--deckEdge:#8e8e93}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Source Han Sans SC","思源黑体",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--hair)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+.nav-in{height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:17px;font-weight:600;display:flex;align-items:center;gap:10px}
+.tag-pill{font-size:12px;font-weight:500;padding:2px 10px;border-radius:980px;background:var(--bg2);color:var(--ink2)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:980px;background:var(--blue);color:#fff;font:inherit;font-size:14px;font-weight:500;padding:8px 18px;cursor:pointer;transition:transform .16s var(--ease),opacity .2s}
+.btn:active{transform:scale(.96)}.btn:disabled{opacity:.4;cursor:default}
+.btn.sec{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.lnk{border:0;background:none;color:var(--link);font:inherit;font-size:14px;cursor:pointer;padding:0;text-decoration:none}
+.lnk:hover{text-decoration:underline}
+.hero{padding:40px 0 20px}
+h1{font-size:clamp(28px,4vw,38px);line-height:1.14;margin:0;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--ink2);font-size:15px;margin:10px 0 0;max-width:780px}
+.bar{margin-top:20px;padding:14px 18px;border-radius:16px;background:var(--bg2);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:14px}
+.status{font-weight:600}
+.sec-block{margin:22px 0;padding:24px;border-radius:22px;background:var(--bg2)}
+.sec-block h2{margin:0 0 6px;font-size:20px;font-weight:600}
+.sec-block p.d{margin:0 0 16px;color:var(--ink2);font-size:14px}
+.kb-wrap{overflow-x:auto;padding:10px 0;display:flex;justify-content:center}
+.kb{display:inline-flex;flex-direction:column;gap:4px;padding:9px;border-radius:15px;background:linear-gradient(180deg,var(--deckA),var(--deckB));box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(0,0,0,.15),0 0 0 .8px var(--deckEdge),0 14px 32px rgba(0,0,0,.22)}
+.kr{display:flex;gap:4px}
+.key{position:relative;height:42px;border:0;border-radius:5px;background:linear-gradient(180deg,#29292b,#1e1e20);box-shadow:inset 0 .5px 0 rgba(255,255,255,.14),0 1px 0 #0f0f10;color:#f5f5f7;font:11.5px/1.12 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif;cursor:pointer;padding:3px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .1s,filter .12s}
+.key:hover{filter:brightness(1.16)}.key:active{transform:scale(.96)}
+.key.sel{box-shadow:0 0 0 2px var(--blue),inset 0 .5px 0 rgba(255,255,255,.2)}
+.key.mapped{box-shadow:inset 0 0 0 1.5px #7cc0ff,0 1px 0 #0f0f10}
+.key small{font-size:9px;color:#8ec5ff;margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:14px}
+select,input[type="text"],input[type="number"]{height:36px;padding:0 12px;border-radius:10px;border:.5px solid var(--hair);background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+pre{margin:12px 0 0;padding:14px;border-radius:12px;background:var(--bg);border:.5px solid var(--hair);font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:760px){.split{grid-template-columns:1fr}}
+.toast{position:fixed;right:24px;top:64px;transform:translateY(-8px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:980px;font-size:13px;z-index:90;transition:opacity .25s,transform .3s var(--ease)}
+.toast.on{opacity:1;transform:translateY(0)}
+footer{padding:28px 0 56px;color:var(--ink3);font-size:13px;border-top:.5px solid var(--hair);margin-top:40px}
+</style>
+</head>
+<body>
+
+<script id="lmd-manifest" type="application/json">
+{
+  "schemaVersion": 1,
+  "id": "langtu-lt75",
+  "name": "狼途 LANGTU LT75 / LT75 Pro",
+  "vendors": [
+    "LANGTU",
+    "狼途"
+  ],
+  "excludeBootloaderPids": [],
+  "identities": [
+    {
+      "vid": "05ac",
+      "pid": "024f",
+      "transport": "wired",
+      "productName": "LT75-USB",
+      "port": {
+        "usagePage": 65299,
+        "usage": 1,
+        "inReportId": 0,
+        "inBytes": 64,
+        "outReportId": 0,
+        "outBytes": 64,
+        "featureReportId": 0,
+        "featureBytes": 64
+      }
+    },
+    {
+      "vid": "0c45",
+      "pid": "8009",
+      "transport": "wired",
+      "productName": "LT75PR0-USB",
+      "port": {
+        "usagePage": 65299,
+        "usage": 1,
+        "inReportId": 0,
+        "inBytes": 64,
+        "outReportId": 0,
+        "outBytes": 64,
+        "featureReportId": 0,
+        "featureBytes": 64
+      }
+    }
+  ],
+  "layout": {
+    "id": "langtu-lt75",
+    "name": "LANGTU LT75 (80 Keys)",
+    "rows": [
+      [
+        {
+          "k": "esc",
+          "slot": 1,
+          "u": 1
+        },
+        {
+          "gap": 0.25
+        },
+        {
+          "k": "f1",
+          "slot": 2,
+          "u": 1
+        },
+        {
+          "k": "f2",
+          "slot": 3,
+          "u": 1
+        },
+        {
+          "k": "f3",
+          "slot": 4,
+          "u": 1
+        },
+        {
+          "k": "f4",
+          "slot": 5,
+          "u": 1
+        },
+        {
+          "k": "f5",
+          "slot": 6,
+          "u": 1
+        },
+        {
+          "k": "f6",
+          "slot": 7,
+          "u": 1
+        },
+        {
+          "k": "f7",
+          "slot": 8,
+          "u": 1
+        },
+        {
+          "k": "f8",
+          "slot": 9,
+          "u": 1
+        },
+        {
+          "k": "f9",
+          "slot": 10,
+          "u": 1
+        },
+        {
+          "k": "f10",
+          "slot": 11,
+          "u": 1
+        },
+        {
+          "k": "f11",
+          "slot": 12,
+          "u": 1
+        },
+        {
+          "k": "f12",
+          "slot": 13,
+          "u": 1
+        }
+      ],
+      [
+        {
+          "k": "grave",
+          "slot": 19,
+          "u": 1
+        },
+        {
+          "k": "1",
+          "slot": 20,
+          "u": 1
+        },
+        {
+          "k": "2",
+          "slot": 21,
+          "u": 1
+        },
+        {
+          "k": "3",
+          "slot": 22,
+          "u": 1
+        },
+        {
+          "k": "4",
+          "slot": 23,
+          "u": 1
+        },
+        {
+          "k": "5",
+          "slot": 24,
+          "u": 1
+        },
+        {
+          "k": "6",
+          "slot": 25,
+          "u": 1
+        },
+        {
+          "k": "7",
+          "slot": 26,
+          "u": 1
+        },
+        {
+          "k": "8",
+          "slot": 27,
+          "u": 1
+        },
+        {
+          "k": "9",
+          "slot": 28,
+          "u": 1
+        },
+        {
+          "k": "0",
+          "slot": 29,
+          "u": 1
+        },
+        {
+          "k": "minus",
+          "slot": 30,
+          "u": 1
+        },
+        {
+          "k": "equal",
+          "slot": 31,
+          "u": 1
+        },
+        {
+          "k": "backspace",
+          "slot": 103,
+          "u": 2
+        },
+        {
+          "k": "delete",
+          "slot": 119,
+          "u": 1
+        }
+      ],
+      [
+        {
+          "k": "tab",
+          "slot": 37,
+          "u": 1.5
+        },
+        {
+          "k": "q",
+          "slot": 38,
+          "u": 1
+        },
+        {
+          "k": "w",
+          "slot": 39,
+          "u": 1
+        },
+        {
+          "k": "e",
+          "slot": 40,
+          "u": 1
+        },
+        {
+          "k": "r",
+          "slot": 41,
+          "u": 1
+        },
+        {
+          "k": "t",
+          "slot": 42,
+          "u": 1
+        },
+        {
+          "k": "y",
+          "slot": 43,
+          "u": 1
+        },
+        {
+          "k": "u",
+          "slot": 44,
+          "u": 1
+        },
+        {
+          "k": "i",
+          "slot": 45,
+          "u": 1
+        },
+        {
+          "k": "o",
+          "slot": 46,
+          "u": 1
+        },
+        {
+          "k": "p",
+          "slot": 47,
+          "u": 1
+        },
+        {
+          "k": "leftbrace",
+          "slot": 48,
+          "u": 1
+        },
+        {
+          "k": "rightbrace",
+          "slot": 49,
+          "u": 1
+        },
+        {
+          "k": "backslash",
+          "slot": 67,
+          "u": 1.5
+        },
+        {
+          "k": "pageup",
+          "slot": 118,
+          "u": 1
+        }
+      ],
+      [
+        {
+          "k": "capslock",
+          "slot": 55,
+          "u": 1.75
+        },
+        {
+          "k": "a",
+          "slot": 56,
+          "u": 1
+        },
+        {
+          "k": "s",
+          "slot": 57,
+          "u": 1
+        },
+        {
+          "k": "d",
+          "slot": 58,
+          "u": 1
+        },
+        {
+          "k": "f",
+          "slot": 59,
+          "u": 1
+        },
+        {
+          "k": "g",
+          "slot": 60,
+          "u": 1
+        },
+        {
+          "k": "h",
+          "slot": 61,
+          "u": 1
+        },
+        {
+          "k": "j",
+          "slot": 62,
+          "u": 1
+        },
+        {
+          "k": "k",
+          "slot": 63,
+          "u": 1
+        },
+        {
+          "k": "l",
+          "slot": 64,
+          "u": 1
+        },
+        {
+          "k": "semicolon",
+          "slot": 65,
+          "u": 1
+        },
+        {
+          "k": "apostrophe",
+          "slot": 66,
+          "u": 1
+        },
+        {
+          "k": "enter",
+          "slot": 85,
+          "u": 2.25
+        },
+        {
+          "k": "pagedown",
+          "slot": 121,
+          "u": 1
+        }
+      ],
+      [
+        {
+          "k": "leftshift",
+          "slot": 73,
+          "u": 2.25
+        },
+        {
+          "k": "z",
+          "slot": 74,
+          "u": 1
+        },
+        {
+          "k": "x",
+          "slot": 75,
+          "u": 1
+        },
+        {
+          "k": "c",
+          "slot": 76,
+          "u": 1
+        },
+        {
+          "k": "v",
+          "slot": 77,
+          "u": 1
+        },
+        {
+          "k": "b",
+          "slot": 78,
+          "u": 1
+        },
+        {
+          "k": "n",
+          "slot": 79,
+          "u": 1
+        },
+        {
+          "k": "m",
+          "slot": 80,
+          "u": 1
+        },
+        {
+          "k": "comma",
+          "slot": 81,
+          "u": 1
+        },
+        {
+          "k": "dot",
+          "slot": 82,
+          "u": 1
+        },
+        {
+          "k": "slash",
+          "slot": 83,
+          "u": 1
+        },
+        {
+          "k": "rightshift",
+          "slot": 84,
+          "u": 1.75
+        },
+        {
+          "k": "up",
+          "slot": 101,
+          "u": 1
+        }
+      ],
+      [
+        {
+          "k": "leftctrl",
+          "slot": 91,
+          "u": 1.25
+        },
+        {
+          "k": "leftmeta",
+          "slot": 92,
+          "u": 1.25
+        },
+        {
+          "k": "leftalt",
+          "slot": 93,
+          "u": 1.25
+        },
+        {
+          "k": "space",
+          "slot": 94,
+          "u": 6.25
+        },
+        {
+          "k": "rightalt",
+          "slot": 95,
+          "u": 1
+        },
+        {
+          "k": "fn",
+          "slot": 96,
+          "u": 1,
+          "std": null,
+          "label": "Fn"
+        },
+        {
+          "k": "rightctrl",
+          "slot": 98,
+          "u": 1
+        },
+        {
+          "k": "left",
+          "slot": 99,
+          "u": 1
+        },
+        {
+          "k": "down",
+          "slot": 100,
+          "u": 1
+        },
+        {
+          "k": "right",
+          "slot": 102,
+          "u": 1
+        }
+      ]
+    ]
+  },
+  "caps": {
+    "remap": null,
+    "lighting": {
+      "modes": [
+        {
+          "id": 0,
+          "name": "关闭背光"
+        },
+        {
+          "id": 1,
+          "name": "常亮模式",
+          "color": true,
+          "brightness": true
+        },
+        {
+          "id": 2,
+          "name": "呼吸模式",
+          "color": true,
+          "brightness": true,
+          "speed": true
+        },
+        {
+          "id": 3,
+          "name": "霓虹渐变",
+          "brightness": true,
+          "speed": true
+        },
+        {
+          "id": 6,
+          "name": "流光波浪",
+          "color": true,
+          "brightness": true,
+          "speed": true
+        },
+        {
+          "id": 14,
+          "name": "单点亮响应",
+          "color": true,
+          "brightness": true,
+          "speed": true
+        }
+      ],
+      "brightness": [
+        0,
+        5
+      ],
+      "speed": [
+        0,
+        5
+      ],
+      "color": true,
+      "rainbow": true,
+      "readBack": true
+    },
+    "settings": []
+  }
+}
+</script>
+<script id="lmd-protocol" type="text/lmd-protocol">
+function sum16(b) { let s = 0; for (let i = 3; i < b.length; i++) s += b[i]; return s & 0xffff; }
+function frame(ctx, c0, c1, extra = []) {
+  const b = ctx.pad([c0, 0, 0, c1, ...extra], 64);
+  const s = sum16(b); b[1] = s & 0xff; b[2] = (s >> 8) & 0xff;
+  return b;
+}
+async function featCmd(t, ctx, c0, c1, extra = [], expectAck = true) {
+  await t.setFeature(0, frame(ctx, c0, c1, extra));
+  await ctx.sleep(15);
+  if (expectAck) {
+    const r = await t.getFeature(0);
+    if (r[0] !== c0) throw new Error('设备未确认命令 0x' + c1.toString(16));
+    return r;
+  }
+}
+
+export const driverHooks = {
+  async handshake(t, ctx) {
+    const r = await featCmd(t, ctx, 0x04, 0x01, [], true);
+    return { firmware: `v${r[4] || 1}.${r[5] || 0}` };
+  },
+  async readLighting(t, ctx) {
+    const r = await featCmd(t, ctx, 0x04, 0x93, [0, 0, 0, 0, 1], true);
+    const hex2 = n => (n || 0).toString(16).padStart(2, '0');
+    return { mode: r[8] ?? 1, brightness: r[9] ?? 4, speed: r[10] ?? 3, rainbow: r[11] === 1, color: `#${hex2(r[12])}${hex2(r[13])}${hex2(r[14])}` };
+  },
+  async writeLighting(t, ctx, st) {
+    const mode = Math.max(0, st.mode | 0);
+    const bri = mode === 0 ? 0 : Math.max(0, Math.min(5, st.brightness | 0));
+    const spd = mode === 0 ? 0 : Math.max(0, Math.min(5, st.speed | 0));
+    const col = String(st.color || '#0071e3').replace('#', '');
+    const r = mode === 0 ? 0 : (parseInt(col.slice(0, 2), 16) || 0);
+    const g = mode === 0 ? 0 : (parseInt(col.slice(2, 4), 16) || 0);
+    const b = mode === 0 ? 0 : (parseInt(col.slice(4, 6), 16) || 0);
+    // 5-step native transaction: 04 18(ACK) -> 04 13(ACK) -> payload(AA 55@14..15) -> 04 02(ACK) -> 04 F0
+    await featCmd(t, ctx, 0x04, 0x18, [], true);
+    await featCmd(t, ctx, 0x04, 0x13, [0, 0, 0, 0, 1], true);
+    const data = new Uint8Array(64);
+    data[8] = mode; data[9] = bri; data[10] = spd; data[11] = st.rainbow ? 1 : 0;
+    data[12] = r; data[13] = g; data[14] = 0xaa; data[15] = 0x55; data[16] = b;
+    await t.setFeature(0, data);
+    await ctx.sleep(15);
+    await featCmd(t, ctx, 0x04, 0x02, [], true);
+    await featCmd(t, ctx, 0x04, 0xf0, [], false);
+  },
+  simulate(_model, manifest) {
+    const id0 = manifest.identities[0];
+    let lastCmd = 0x01, lt = { mode: 1, bri: 4, spd: 3, rainbow: 0, r: 0, g: 113, b: 227 };
+    return {
+      info: { vendorId: 0x05ac, productId: 0x024f, productName: id0.productName, collections: [{ usagePage: 0xff13, usage: 1, inputReports: [], outputReports: [], featureReports: [{ reportId: 0, items: [{ reportSize: 8, reportCount: 64 }] }] }] },
+      onFeature(_id, d) {
+        if (d[14] === 0xaa && d[15] === 0x55) {
+          lt = { mode: d[8], bri: d[9], spd: d[10], rainbow: d[11], r: d[12], g: d[13], b: d[16] };
+          lastCmd = 0x00;
+        } else if (d[0] === 0x04) {
+          lastCmd = d[3];
+        }
+      },
+      getFeature() {
+        const r = new Uint8Array(64);
+        r[0] = 0x04; r[3] = lastCmd;
+        if (lastCmd === 0x01) { r[4] = 1; r[5] = 7; }
+        else if (lastCmd === 0x93) { r[8] = lt.mode; r[9] = lt.bri; r[10] = lt.spd; r[11] = lt.rainbow; r[12] = lt.r; r[13] = lt.g; r[14] = lt.b; }
+        return r;
+      }
+    };
+  }
+};
+</script>
+<!-- =====================================================================
+     块 3：Let Me Drive 本地真机与模拟测试台外壳（官方内置，请勿修改）
+     ===================================================================== -->
+<nav>
+  <div class="wrap nav-in">
+    <div class="brand">Let Me Drive <span class="tag-pill">AI 驱动本地调试台</span></div>
+    <div class="actions">
+      <button class="lnk" id="btnCopyPrompt" type="button">复制给 AI 的适配提示词</button>
+      <a class="lnk" href="https://letmedrive.cn/?upload=1" target="_blank" rel="noopener">去 Let Me Drive 上传收录 ›</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="hero">
+    <h1 id="titleName">加载驱动声明中…</h1>
+    <p class="sub" id="titleSub">本地双击即可测试：先点「运行模拟自检」验证协议闭环，再点「连接真机调试」。改真机前请先点「导出当前备份」。</p>
+    <div class="bar">
+      <div>状态：<span class="status" id="connStatus">未连接</span></div>
+      <div class="actions">
+        <button class="btn sec" id="btnSelfTest" type="button">运行模拟自检</button>
+        <button class="btn" id="btnConnect" type="button">连接真机调试</button>
+        <button class="btn sec" id="btnBackup" type="button" disabled>导出当前备份</button>
+        <button class="btn sec" id="btnRestore" type="button" disabled>导入恢复备份</button>
+        <input type="file" id="fileRestore" accept=".json" hidden>
+        <button class="lnk" id="btnCopyDesc" type="button">扫描并复制 USB 描述符</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec-block">
+    <div class="row" style="justify-content:space-between;margin-top:0">
+      <div>
+        <h2>键位预览与改键测试</h2>
+        <p class="d" style="margin:0">点选任意按键后在下方选择目标键值写入并自动读回验证。</p>
+      </div>
+      <div class="row" style="margin-top:0">
+        <label>层 <select id="selLayer"></select></label>
+        <button class="btn sec" id="btnResetKeys" type="button" disabled>恢复默认键位</button>
+      </div>
+    </div>
+    <div class="kb-wrap"><div class="kb" id="kbHost"></div></div>
+    <div class="row" id="remapBar" hidden>
+      <span>当前选中：<b id="selKeyLabel">-</b></span>
+      <select id="selTargetKey"></select>
+      <button class="btn" id="btnApplyKey" type="button">写入该键并读回</button>
+    </div>
+  </section>
+
+  <div class="split">
+    <section class="sec-block" id="lightSec">
+      <h2>灯光调试</h2>
+      <p class="d">验证 readLighting / writeLighting 往返一致性。</p>
+      <div class="row">
+        <label>模式 <select id="ltMode"></select></label>
+        <label>亮度 <input type="number" id="ltBri" min="0" max="100" value="4" style="width:74px"></label>
+        <label>速度 <input type="number" id="ltSpd" min="0" max="100" value="2" style="width:74px"></label>
+        <label>颜色 <input type="color" id="ltCol" value="#0071e3"></label>
+      </div>
+      <div class="row"><button class="btn" id="btnSaveLight" type="button" disabled>写入灯光</button></div>
+    </section>
+
+    <section class="sec-block" id="setSec">
+      <h2>参数设置与自检报告</h2>
+      <p class="d">验证设置项与模拟固件自动化测试结果。</p>
+      <div id="setRows"></div>
+      <pre id="testReport">点击上方「运行模拟自检」自动验证握手、改键、灯光与设置闭环。</pre>
+    </section>
+  </div>
+
+  <section class="sec-block">
+    <div class="row" style="justify-content:space-between;margin-top:0">
+      <h2 style="margin:0">WebHID 实时收发报文日志</h2>
+      <button class="lnk" id="btnClearLog" type="button">清空日志</button>
+    </div>
+    <pre id="pktLog">等待连接或运行自检…</pre>
+  </section>
+</main>
+
+<footer class="wrap">
+  Let Me Drive 社区半开源驱动模板 · 所有硬件通信仅在本地浏览器执行 · 测通后可上传至 letmedrive.cn 自动兼容整合
+</footer>
+<div class="toast" id="toast"></div>
+
+<script id="lmd-workbench" type="module">
+const KEYS = {
+  esc:{label:'Esc',usage:0x29}, f1:{label:'F1',usage:0x3a}, f2:{label:'F2',usage:0x3b}, f3:{label:'F3',usage:0x3c}, f4:{label:'F4',usage:0x3d},
+  f5:{label:'F5',usage:0x3e}, f6:{label:'F6',usage:0x3f}, f7:{label:'F7',usage:0x40}, f8:{label:'F8',usage:0x41}, f9:{label:'F9',usage:0x42},
+  f10:{label:'F10',usage:0x43}, f11:{label:'F11',usage:0x44}, f12:{label:'F12',usage:0x45}, grave:{label:'`',usage:0x35},
+  '1':{label:'1',usage:0x1e},'2':{label:'2',usage:0x1f},'3':{label:'3',usage:0x20},'4':{label:'4',usage:0x21},'5':{label:'5',usage:0x22},
+  '6':{label:'6',usage:0x23},'7':{label:'7',usage:0x24},'8':{label:'8',usage:0x25},'9':{label:'9',usage:0x26},'0':{label:'0',usage:0x27},
+  minus:{label:'-',usage:0x2d}, equal:{label:'=',usage:0x2e}, backspace:{label:'⌫',usage:0x2a}, tab:{label:'Tab',usage:0x2b},
+  q:{label:'Q',usage:0x14}, w:{label:'W',usage:0x1a}, e:{label:'E',usage:0x08}, r:{label:'R',usage:0x15}, t:{label:'T',usage:0x17},
+  y:{label:'Y',usage:0x1c}, u:{label:'U',usage:0x18}, i:{label:'I',usage:0x0c}, o:{label:'O',usage:0x12}, p:{label:'P',usage:0x13},
+  leftbrace:{label:'[',usage:0x2f}, rightbrace:{label:']',usage:0x30}, backslash:{label:'\\',usage:0x31}, capslock:{label:'Caps',usage:0x39},
+  a:{label:'A',usage:0x04}, s:{label:'S',usage:0x16}, d:{label:'D',usage:0x07}, f:{label:'F',usage:0x09}, g:{label:'G',usage:0x0a},
+  h:{label:'H',usage:0x0b}, j:{label:'J',usage:0x0d}, k:{label:'K',usage:0x0e}, l:{label:'L',usage:0x0f}, semicolon:{label:';',usage:0x33},
+  quote:{label:"'",usage:0x34}, enter:{label:'Enter',usage:0x28}, leftshift:{label:'Shift',usage:0xe1,modBit:2},
+  z:{label:'Z',usage:0x1d}, x:{label:'X',usage:0x1b}, c:{label:'C',usage:0x06}, v:{label:'V',usage:0x19}, b:{label:'B',usage:0x05},
+  n:{label:'N',usage:0x11}, m:{label:'M',usage:0x10}, comma:{label:',',usage:0x36}, period:{label:'.',usage:0x37}, slash:{label:'/',usage:0x38},
+  rightshift:{label:'RShift',usage:0xe5,modBit:32}, leftctrl:{label:'Ctrl',usage:0xe0,modBit:1}, leftmeta:{label:'Win/⌘',usage:0xe3,modBit:8},
+  leftalt:{label:'Alt',usage:0xe2,modBit:4}, space:{label:'Space',usage:0x2c}, rightalt:{label:'RAlt',usage:0xe6,modBit:64},
+  fn:{label:'Fn',usage:0}, rightctrl:{label:'RCtrl',usage:0xe4,modBit:16}, printscreen:{label:'PrtSc',usage:0x46}, prtsc:{label:'PrtSc',usage:0x46}, scrolllock:{label:'ScrLk',usage:0x47}, scrlk:{label:'ScrLk',usage:0x47}, pause:{label:'Pause',usage:0x48}, insert:{label:'Ins',usage:0x49}, ins:{label:'Ins',usage:0x49}, delete:{label:'Del',usage:0x4c}, del:{label:'Del',usage:0x4c}, apostrophe:{label:"'",usage:0x34}, dot:{label:'.',usage:0x37}, rightmeta:{label:'Super B',usage:0xe7,modBit:128}, menu:{label:'Super A',usage:0x65},
+  home:{label:'Home',usage:0x4a}, end:{label:'End',usage:0x4d}, pageup:{label:'PgUp',usage:0x4b}, pagedown:{label:'PgDn',usage:0x4e},
+  up:{label:'↑',usage:0x52}, down:{label:'↓',usage:0x51}, left:{label:'←',usage:0x50}, right:{label:'→',usage:0x4f}
+};
+const BY_USAGE = Object.fromEntries(Object.entries(KEYS).filter(([,v])=>v.usage).map(([k,v])=>[v.usage,k]));
+const $ = id => document.getElementById(id);
+const u8 = dv => dv instanceof Uint8Array ? dv : new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength);
+const pad = (bytes, len) => { const b = new Uint8Array(len); b.set(bytes.slice(0, len)); return b; };
+const hex = a => [...a].map(x => x.toString(16).padStart(2, '0')).join(' ');
+
+let toastTimer;
+function toast(msg) {
+  const el = $('toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
+}
+function appendLog(dir, id, bytes) {
+  const el = $('pktLog');
+  const line = `${new Date().toLocaleTimeString()}  ${dir} #${id}  ${bytes instanceof Uint8Array ? hex(bytes).replace(/( 00)+$/, ' …') : bytes}`;
+  el.textContent = (line + '\n' + (el.textContent === '等待连接或运行自检…' ? '' : el.textContent)).slice(0, 18000);
+}
+
+class Transport {
+  constructor(device, log = appendLog) {
+    this.device = device; this.log = log; this.waiters = [];
+    this._on = e => {
+      const data = u8(e.data), i = this.waiters.findIndex(w => w.match(e.reportId, data));
+      if (i >= 0) { const [w] = this.waiters.splice(i, 1); this.log('←', e.reportId, data); w.ok(data); }
+      else this.log('←(未匹配)', e.reportId, data);
+    };
+  }
+  async open() { if (!this.device.opened) await this.device.open(); this.device.addEventListener('inputreport', this._on); }
+  async close() { this.device.removeEventListener('inputreport', this._on); try { if (this.device.opened) await this.device.close(); } catch {} }
+  wait(match, { timeout = 1500, soft = false } = {}) {
+    return new Promise((ok, fail) => {
+      const w = { match, ok: d => { clearTimeout(tm); ok(d); }, fail: e => { clearTimeout(tm); fail(e); } };
+      const tm = setTimeout(() => { this.waiters = this.waiters.filter(x => x !== w); soft ? ok(null) : fail(new Error('等待设备回应超时')); }, timeout);
+      this.waiters.push(w);
+    });
+  }
+  async write(id, data) { const b = u8(data); this.log('→', id, b); await this.device.sendReport(id, b); }
+  async setFeature(id, data) { const b = u8(data); this.log('⇢', id, b); await this.device.sendFeatureReport(id, b); }
+  async getFeature(id) { const b = u8(await this.device.receiveFeatureReport(id)); this.log('⇠', id, b); return b; }
+  async request(id, data, match, opts) { const p = this.wait(match, opts); p.catch(() => {}); await this.write(id, data); return await p; }
+}
+
+class MockHIDDevice extends EventTarget {
+  constructor(fw) {
+    super(); this.fw = fw; this.opened = false;
+    Object.assign(this, fw.info);
+  }
+  async open() { this.opened = true; }
+  async close() { this.opened = false; }
+  emitInput(reportId, data) {
+    const b = u8(data);
+    const ev = new Event('inputreport'); ev.reportId = reportId; ev.data = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    this.dispatchEvent(ev);
+  }
+  async sendReport(id, data) { await this.fw.onOutput?.(id, u8(data), this); }
+  async sendFeatureReport(id, data) { await this.fw.onFeature?.(id, u8(data), this); }
+  async receiveFeatureReport(id) { const b = u8(await this.fw.getFeature(id, this)); return new DataView(b.buffer, b.byteOffset, b.byteLength); }
+}
+
+const manifest = JSON.parse($('lmd-manifest').textContent);
+const protoUrl = URL.createObjectURL(new Blob([$('lmd-protocol').textContent], { type: 'text/javascript' }));
+const { driverHooks: hooks } = await import(protoUrl);
+URL.revokeObjectURL(protoUrl);
+const flatKeys = (manifest.layout?.rows || []).flat().filter(k => k && k.k);
+const makeCtx = (model, fast = false) => ({
+  model, manifest, keys: flatKeys, keyById: Object.fromEntries(flatKeys.map(k => [k.k, k])),
+  state: {}, pad, sleep: ms => fast ? Promise.resolve() : new Promise(r => setTimeout(r, ms)),
+  KEYS, BY_USAGE, isModUsage: u => u >= 0xe0 && u <= 0xe7,
+  actionFromName: (n, mods = 0) => KEYS[n] ? { type: 'key', usage: KEYS[n].usage, mods } : { type: 'none' }
+});
+
+$('titleName').textContent = `${manifest.name}（${manifest.id}）`;
+const targetSel = $('selTargetKey');
+targetSel.innerHTML = `<option value="none">禁用按键</option><option value="vol_up">媒体：音量+</option><option value="vol_dn">媒体：音量-</option>` +
+  Object.entries(KEYS).filter(([,v])=>v.usage).map(([k,v])=>`<option value="key:${v.usage}">${v.label} (${k})</option>`).join('');
+
+let curTr = null, curCtx = null, curLayer = 0, curMaps = {}, selectedKey = null;
+
+function actionText(a) {
+  if (!a || a.type === 'default') return '';
+  if (a.type === 'none') return '禁用';
+  if (a.type === 'consumer') return '媒体 0x' + a.usage.toString(16);
+  if (a.type === 'key') { const n = BY_USAGE[a.usage]; return (a.mods ? 'Mod+' : '') + (n ? KEYS[n].label : '0x' + a.usage.toString(16)); }
+  return a.label || a.type;
+}
+
+function renderBoard() {
+  const host = $('kbHost'); host.innerHTML = '';
+  for (const row of manifest.layout?.rows || []) {
+    const rEl = document.createElement('div'); rEl.className = 'kr';
+    for (const k of row) {
+      if (k.gap) { const g = document.createElement('div'); g.style.width = Math.round(k.gap * 43) + 'px'; rEl.append(g); continue; }
+      const b = document.createElement('button'); b.type = 'button';
+      const w = Math.round((k.u || k.w || 1) * 43 + ((k.u || k.w || 1) - 1) * 4);
+      b.style.width = w + 'px';
+      const def = KEYS[k.std || k.k];
+      const mapped = curMaps[k.k];
+      const isDiff = mapped && mapped.type !== 'default' && !(k.std === null && mapped.type === 'none') && !(mapped.type === 'key' && !mapped.mods && def && mapped.usage === def.usage);
+      b.className = 'key' + (selectedKey === k.k ? ' sel' : '') + (isDiff ? ' mapped' : '');
+      const mainLbl = document.createElement('span'); mainLbl.textContent = k.label || def?.label || k.k;
+      b.append(mainLbl);
+      if (isDiff) { const sm = document.createElement('small'); sm.textContent = actionText(mapped); b.append(sm); }
+      b.onclick = () => { selectedKey = k.k; $('selKeyLabel').textContent = `${mainLbl.textContent} (slot=${k.slot})`; $('remapBar').hidden = false; renderBoard(); };
+      rEl.append(b);
+    }
+    host.append(rEl);
+  }
+}
+
+function initControls() {
+  const layers = manifest.caps?.remap?.layers || 1;
+  $('selLayer').innerHTML = Array.from({ length: layers }, (_, i) => `<option value="${i}">${manifest.caps?.remap?.layerNames?.[i] || ('层 ' + i)}</option>`).join('');
+  $('selLayer').onchange = async () => { curLayer = +$('selLayer').value; if (curTr) { curMaps = await hooks.readKeymap(curTr, curCtx, curLayer); renderBoard(); } };
+  const modes = manifest.caps?.lighting?.modes || [];
+  $('ltMode').innerHTML = modes.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+  const setHost = $('setRows'); setHost.innerHTML = '';
+  for (const s of manifest.caps?.settings || []) {
+    const row = document.createElement('div'); row.className = 'row';
+    const lbl = document.createElement('label'); lbl.textContent = s.name + ' ';
+    if (s.type === 'select') {
+      const sel = document.createElement('select'); sel.dataset.sid = s.id;
+      for (const o of s.options || []) { const op = document.createElement('option'); op.value = JSON.stringify(o.value); op.textContent = o.name; sel.append(op); }
+      sel.onchange = async () => { if (!curTr) return; await hooks.writeSetting(curTr, curCtx, s.id, JSON.parse(sel.value)); toast('设置已写入'); };
+      lbl.append(sel);
+    }
+    row.append(lbl); setHost.append(row);
+  }
+  renderBoard();
+}
+initControls();
+
+async function reloadDeviceUI() {
+  if (manifest.caps?.remap && hooks.readKeymap) curMaps = await hooks.readKeymap(curTr, curCtx, curLayer);
+  if (manifest.caps?.lighting && hooks.readLighting) {
+    const lt = await hooks.readLighting(curTr, curCtx);
+    if (lt.mode != null) $('ltMode').value = String(lt.mode);
+    if (lt.brightness != null) $('ltBri').value = String(lt.brightness);
+    if (lt.speed != null) $('ltSpd').value = String(lt.speed);
+    if (lt.color) $('ltCol').value = lt.color;
+  }
+  if (manifest.caps?.settings?.length && hooks.readSettings) {
+    const st = await hooks.readSettings(curTr, curCtx);
+    for (const el of document.querySelectorAll('[data-sid]')) {
+      const v = st[el.dataset.sid];
+      if (v !== undefined) el.value = JSON.stringify(v);
+    }
+  }
+  renderBoard();
+}
+
+async function attachDevice(dev, model, isSim = false) {
+  if (curTr) await curTr.close();
+  curTr = new Transport(dev); await curTr.open();
+  curCtx = makeCtx(model, isSim);
+  const hs = await hooks.handshake(curTr, curCtx);
+  $('connStatus').textContent = `${isSim ? '模拟固件' : '真机已连接'} · ${manifest.name}${hs?.firmware ? ' (FW ' + hs.firmware + ')' : ''}`;
+  $('btnBackup').disabled = $('btnRestore').disabled = $('btnResetKeys').disabled = $('btnSaveLight').disabled = false;
+  await reloadDeviceUI();
+}
+
+$('btnConnect').onclick = async () => {
+  try {
+    if (!navigator.hid) throw new Error('请使用桌面版 Chrome 或 Edge 浏览器打开');
+    const filters = (manifest.identities || []).map(x => ({
+      vendorId: parseInt(x.vid, 16), productId: parseInt(x.pid, 16),
+      ...(x.port?.usagePage ? { usagePage: x.port.usagePage } : {}),
+      ...(x.port?.usage ? { usage: x.port.usage } : {})
+    }));
+    const ds = await navigator.hid.requestDevice({ filters });
+    if (!ds.length) return;
+    await attachDevice(ds[0], manifest.identities[0], false);
+    toast('真机握手成功，请先点击「导出当前备份」留底后再改键');
+  } catch (e) { toast(e.message || String(e)); }
+};
+
+$('btnSelfTest').onclick = async () => {
+  const out = [];
+  try {
+    if (typeof hooks.handshake !== 'function' || typeof hooks.simulate !== 'function') throw new Error('driverHooks 必须实现 handshake 与 simulate');
+    const fw = hooks.simulate(manifest.identities[0], manifest);
+    const dev = new MockHIDDevice(fw);
+    await attachDevice(dev, manifest.identities[0], true);
+    out.push('✓ 1. simulate() 模拟固件启动与 handshake() 只读握手通过');
+    if (manifest.caps?.remap && hooks.writeKey && hooks.readKeymap) {
+      const k0 = flatKeys[0];
+      await hooks.writeKey(curTr, curCtx, 0, k0.k, { type: 'key', usage: 0x06, mods: 1 });
+      const m = await hooks.readKeymap(curTr, curCtx, 0);
+      if (m[k0.k]?.usage !== 0x06 || m[k0.k]?.mods !== 1) throw new Error(`改键读回不一致：期望 usage=6,mods=1，实际 ${JSON.stringify(m[k0.k])}`);
+      out.push(`✓ 2. 改键写读回闭环通过（按键 ${k0.k} → Ctrl+C）`);
+      if (hooks.resetKeymap) { await hooks.resetKeymap(curTr, curCtx); out.push('✓ 3. resetKeymap() 恢复默认通过'); }
+    }
+    if (manifest.caps?.lighting && hooks.writeLighting && hooks.readLighting) {
+      await hooks.writeLighting(curTr, curCtx, { mode: 2, brightness: 3, speed: 4, color: '#ff3366', rainbow: false });
+      const lt = await hooks.readLighting(curTr, curCtx);
+      if (lt.brightness !== 3 || lt.color?.toLowerCase() !== '#ff3366') throw new Error('灯光写读回不一致：' + JSON.stringify(lt));
+      out.push('✓ 4. 灯光写读回闭环通过（#ff3366 / 亮度 3）');
+    }
+    if (manifest.caps?.settings?.length && hooks.writeSetting && hooks.readSettings) {
+      const s0 = manifest.caps.settings[0];
+      if (s0.options?.length) {
+        const targetVal = s0.options[0].value;
+        await hooks.writeSetting(curTr, curCtx, s0.id, targetVal);
+        const rs = await hooks.readSettings(curTr, curCtx);
+        if (rs[s0.id] !== targetVal) throw new Error('设置写读回不一致');
+        out.push(`✓ 5. 设置项 ${s0.id} 写读回闭环通过`);
+      }
+    }
+    await reloadDeviceUI();
+    out.push('\n全部自检通过！现在可点「连接真机调试」验证实物键盘，通过后将本 HTML 上传至 letmedrive.cn。');
+    $('testReport').textContent = out.join('\n');
+    toast('模拟固件闭环自检全部通过');
+  } catch (e) {
+    out.push('✖ 自检失败：' + (e.message || String(e)));
+    $('testReport').textContent = out.join('\n');
+    toast('自检未通过：' + (e.message || String(e)));
+  }
+};
+
+$('btnApplyKey').onclick = async () => {
+  if (!curTr || !selectedKey) return;
+  try {
+    const v = targetSel.value;
+    const act = v === 'none' ? { type: 'none' } : v === 'vol_up' ? { type: 'consumer', usage: 0xe9 } : v === 'vol_dn' ? { type: 'consumer', usage: 0xea } : { type: 'key', usage: +v.split(':')[1], mods: 0 };
+    await hooks.writeKey(curTr, curCtx, curLayer, selectedKey, act);
+    curMaps = await hooks.readKeymap(curTr, curCtx, curLayer);
+    renderBoard(); toast('按键已写入并读回确认');
+  } catch (e) { toast(e.message || String(e)); }
+};
+
+$('btnResetKeys').onclick = async () => {
+  if (!curTr || !hooks.resetKeymap) return;
+  try { await hooks.resetKeymap(curTr, curCtx); await reloadDeviceUI(); toast('已恢复默认键位'); } catch (e) { toast(e.message || String(e)); }
+};
+
+$('btnSaveLight').onclick = async () => {
+  if (!curTr || !hooks.writeLighting) return;
+  try {
+    await hooks.writeLighting(curTr, curCtx, { mode: +$('ltMode').value, brightness: +$('ltBri').value, speed: +$('ltSpd').value, color: $('ltCol').value, rainbow: false });
+    await reloadDeviceUI(); toast('灯光已写入并读回');
+  } catch (e) { toast(e.message || String(e)); }
+};
+
+$('btnBackup').onclick = async () => {
+  if (!curTr) return;
+  try {
+    const layers = {};
+    for (let l = 0; l < (manifest.caps?.remap?.layers || 1); l++) layers[l] = hooks.readKeymap ? await hooks.readKeymap(curTr, curCtx, l) : {};
+    const snap = {
+      app: 'Let Me Drive Agent Kit Backup', id: manifest.id, date: new Date().toISOString(), layers,
+      lighting: hooks.readLighting && manifest.caps?.lighting ? await hooks.readLighting(curTr, curCtx) : null,
+      settings: hooks.readSettings && manifest.caps?.settings?.length ? await hooks.readSettings(curTr, curCtx) : null
+    };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' }));
+    a.download = `${manifest.id}-backup-${snap.date.slice(0, 10)}.json`; a.click();
+    toast('当前键盘配置已备份下载');
+  } catch (e) { toast('备份失败：' + (e.message || String(e))); }
+};
+
+$('btnRestore').onclick = () => $('fileRestore').click();
+$('fileRestore').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f || !curTr) return;
+  try {
+    const snap = JSON.parse(await f.text());
+    for (const [l, map] of Object.entries(snap.layers || {})) {
+      for (const [k, act] of Object.entries(map)) await hooks.writeKey(curTr, curCtx, +l, k, act);
+    }
+    if (snap.lighting && hooks.writeLighting) await hooks.writeLighting(curTr, curCtx, snap.lighting);
+    if (snap.settings && hooks.writeSetting) for (const [k, v] of Object.entries(snap.settings)) await hooks.writeSetting(curTr, curCtx, k, v);
+    await reloadDeviceUI(); toast('备份已恢复到键盘');
+  } catch (err) { toast('恢复失败：' + (err.message || String(err))); }
+};
+
+$('btnCopyDesc').onclick = async () => {
+  try {
+    if (!navigator.hid) throw new Error('请使用桌面版 Chrome 或 Edge');
+    const ds = await navigator.hid.requestDevice({ filters: [] });
+    if (!ds.length) return;
+    const lines = ds.map((d, idx) => {
+      const head = `${d.productName || 'HID Device'}\nVID 0x${d.vendorId.toString(16).padStart(4, '0')}  PID 0x${d.productId.toString(16).padStart(4, '0')}\ninterface ${idx}:`;
+      const cols = (d.collections || []).map(c => {
+        const fmt = arr => (arr || []).map(r => `#${r.reportId}(${(r.items || []).reduce((s, it) => s + (it.reportSize || 0) * (it.reportCount || 0), 0) / 8}B)`).join(' ');
+        return `- usagePage 0x${(c.usagePage || 0).toString(16).padStart(4, '0')} usage 0x${(c.usage || 0).toString(16).padStart(4, '0')}` +
+          (c.inputReports?.length ? `\nin: ${fmt(c.inputReports)}` : '') +
+          (c.outputReports?.length ? `\nout: ${fmt(c.outputReports)}` : '') +
+          (c.featureReports?.length ? `\nfeature: ${fmt(c.featureReports)}` : '');
+      }).join('\n');
+      return head + '\n' + cols;
+    }).join('\n\n');
+    await navigator.clipboard.writeText(lines);
+    $('pktLog').textContent = lines;
+    toast('USB HID 接口描述符已复制，可直接发给你的 AI');
+  } catch (e) { toast(e.message || String(e)); }
+};
+
+$('btnCopyPrompt').onclick = async () => {
+  const prompt = `请帮我把手上这把键盘适配成 Let Me Drive 标准单文件网页驱动（基于我附带的 lmd-driver-template.html）：\n1. 只允许修改 <script id="lmd-manifest">（JSON 身份门禁、键位与 caps）和 <script id="lmd-protocol" type="text/lmd-protocol">（纯协议编解码 driverHooks），严禁修改 #lmd-workbench，严禁使用任何 DOM/网络/eval/Function API，严禁触碰固件升级命令；\n2. 全部 VID/PID、usagePage、报告长度、命令帧与校验和必须来自我提供的官方驱动文件或抓包，零猜测；\n3. 必须实现 handshake 只读核验与 simulate 模拟固件，确保在浏览器打开点「运行模拟自检」全部通过。`;
+  await navigator.clipboard.writeText(prompt);
+  toast('已复制提示词，和模板、官方驱动一起发给 AI 即可');
+};
+
+$('btnClearLog').onclick = () => { $('pktLog').textContent = ''; };
+</script>
+</body>
+</html>
