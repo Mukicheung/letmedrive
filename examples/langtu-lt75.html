@@ -567,77 +567,133 @@ footer{padding:28px 0 56px;color:var(--ink3);font-size:13px;border-top:.5px soli
       ],
       "color": true,
       "rainbow": true,
-      "readBack": true
+      "readBack": false
     },
     "settings": []
   }
 }
 </script>
 <script id="lmd-protocol" type="text/lmd-protocol">
-function sum16(b) { let s = 0; for (let i = 3; i < b.length; i++) s += b[i]; return s & 0xffff; }
-function frame(ctx, c0, c1, extra = []) {
-  const b = ctx.pad([c0, 0, 0, c1, ...extra], 64);
-  const s = sum16(b); b[1] = s & 0xff; b[2] = (s >> 8) & 0xff;
-  return b;
+// EVision/SONiX 64B Feature Report protocol verified on LT75-USB (05AC:024F):
+// - Command headers do NOT carry a sum16 field; byte[1] is the opcode and echo byte[3] is ACK
+//   (0x01 = ok, 0xFF = busy/unsupported).
+// - 04 01 (firmware query) and 04 93 (lighting readback) return 0xFF on LT75-USB, so handshake
+//   uses 04 18 -> 04 F0 read-only polling and readBack is disabled.
+// - After a data packet, 04 02 echoes 0x01 in byte[3] and the 16-bit LE byte sum of the payload
+//   in bytes[4..5].
+function sum16(b) {
+  let s = 0;
+  for (let i = 0; i < b.length; i++) s += b[i];
+  return s & 0xffff;
 }
-async function featCmd(t, ctx, c0, c1, extra = [], expectAck = true) {
-  await t.setFeature(0, frame(ctx, c0, c1, extra));
-  await ctx.sleep(15);
+function cmdFrame(ctx, bytes) {
+  return ctx.pad(bytes, 64);
+}
+async function waitReady(t, ctx, maxTries = 10) {
+  for (let i = 0; i < maxTries; i++) {
+    await t.setFeature(0, cmdFrame(ctx, [0x04, 0x18]));
+    await ctx.sleep(35);
+    const r = await t.getFeature(0);
+    if (r[0] === 0x04 && r[1] === 0x18 && r[3] === 0x01) return r;
+    await ctx.sleep(120);
+  }
+  throw new Error('设备忙或未响应事务开始命令 0x18');
+}
+async function featCmd(t, ctx, bytes, expectAck = true) {
+  await t.setFeature(0, cmdFrame(ctx, bytes));
+  await ctx.sleep(35);
   if (expectAck) {
     const r = await t.getFeature(0);
-    if (r[0] !== c0) throw new Error('设备未确认命令 0x' + c1.toString(16));
+    if (r[0] !== bytes[0] || r[1] !== bytes[1] || r[3] !== 0x01) {
+      throw new Error('设备未确认命令 0x' + bytes[1].toString(16) + ' (ACK=0x' + (r[3] || 0).toString(16) + ')');
+    }
     return r;
   }
 }
 
 export const driverHooks = {
   async handshake(t, ctx) {
-    const r = await featCmd(t, ctx, 0x04, 0x01, [], true);
-    return { firmware: `v${r[4] || 1}.${r[5] || 0}` };
-  },
-  async readLighting(t, ctx) {
-    const r = await featCmd(t, ctx, 0x04, 0x93, [0, 0, 0, 0, 1], true);
-    const hex2 = n => (n || 0).toString(16).padStart(2, '0');
-    return { mode: r[8] ?? 1, brightness: r[9] ?? 4, speed: r[10] ?? 3, rainbow: r[11] === 1, color: `#${hex2(r[12])}${hex2(r[13])}${hex2(r[14])}` };
+    await waitReady(t, ctx);
+    await featCmd(t, ctx, [0x04, 0xf0], false);
+    return {};
   },
   async writeLighting(t, ctx, st) {
     const mode = Math.max(0, st.mode | 0);
     const bri = mode === 0 ? 0 : Math.max(0, Math.min(5, st.brightness | 0));
     const spd = mode === 0 ? 0 : Math.max(0, Math.min(5, st.speed | 0));
+    const dir = mode === 0 ? 0 : (st.direction | 0) & 1;
     const col = String(st.color || '#0071e3').replace('#', '');
-    const r = mode === 0 ? 0 : (parseInt(col.slice(0, 2), 16) || 0);
-    const g = mode === 0 ? 0 : (parseInt(col.slice(2, 4), 16) || 0);
-    const b = mode === 0 ? 0 : (parseInt(col.slice(4, 6), 16) || 0);
-    // 5-step native transaction: 04 18(ACK) -> 04 13(ACK) -> payload(AA 55@14..15) -> 04 02(ACK) -> 04 F0
-    await featCmd(t, ctx, 0x04, 0x18, [], true);
-    await featCmd(t, ctx, 0x04, 0x13, [0, 0, 0, 0, 1], true);
-    const data = new Uint8Array(64);
-    data[8] = mode; data[9] = bri; data[10] = spd; data[11] = st.rainbow ? 1 : 0;
-    data[12] = r; data[13] = g; data[14] = 0xaa; data[15] = 0x55; data[16] = b;
-    await t.setFeature(0, data);
-    await ctx.sleep(15);
-    await featCmd(t, ctx, 0x04, 0x02, [], true);
-    await featCmd(t, ctx, 0x04, 0xf0, [], false);
+    const clamp255 = v => Math.max(0, Math.min(255, Number.isFinite(v) ? v : 0));
+    const r = mode === 0 ? 0 : clamp255(parseInt(col.slice(0, 2), 16));
+    const g = mode === 0 ? 0 : clamp255(parseInt(col.slice(2, 4), 16));
+    const b = mode === 0 ? 0 : clamp255(parseInt(col.slice(4, 6), 16));
+    // 5-step native transaction: 04 18(ACK) -> 04 13 .. 01(ACK) -> payload(AA 55@14..15) -> 04 02(ACK+sum16) -> 04 F0
+    await waitReady(t, ctx);
+    try {
+      await featCmd(t, ctx, [0x04, 0x13, 0, 0, 0, 0, 0, 0, 1], true);
+      const data = new Uint8Array(64);
+      data[0] = mode;
+      if (mode !== 0) {
+        data[1] = r;
+        data[2] = g;
+        data[3] = b;
+        data[8] = st.rainbow ? 1 : 0;
+        data[9] = bri;
+        data[10] = spd;
+        data[11] = dir;
+      }
+      data[14] = 0xaa;
+      data[15] = 0x55;
+      const expected = sum16(data);
+      await t.setFeature(0, data);
+      await ctx.sleep(35);
+      const ack02 = await featCmd(t, ctx, [0x04, 0x02], true);
+      const echoed = (ack02[4] || 0) | ((ack02[5] || 0) << 8);
+      if (echoed !== expected) {
+        throw new Error('提交校验和不一致：期望 0x' + expected.toString(16) + '，实际 0x' + echoed.toString(16));
+      }
+    } finally {
+      await featCmd(t, ctx, [0x04, 0xf0], false);
+    }
   },
   simulate(_model, manifest) {
     const id0 = manifest.identities[0];
-    let lastCmd = 0x01, lt = { mode: 1, bri: 4, spd: 3, rainbow: 0, r: 0, g: 113, b: 227 };
+    let inTx = false, expectData = false, lastSum = 0, lastReply = new Uint8Array(64);
     return {
-      info: { vendorId: 0x05ac, productId: 0x024f, productName: id0.productName, collections: [{ usagePage: 0xff13, usage: 1, inputReports: [], outputReports: [], featureReports: [{ reportId: 0, items: [{ reportSize: 8, reportCount: 64 }] }] }] },
+      info: {
+        vendorId: 0x05ac,
+        productId: 0x024f,
+        productName: id0.productName,
+        collections: [{
+          usagePage: 0xff13,
+          usage: 1,
+          inputReports: [],
+          outputReports: [],
+          featureReports: [{ reportId: 0, items: [{ reportSize: 8, reportCount: 64 }] }]
+        }]
+      },
       onFeature(_id, d) {
-        if (d[14] === 0xaa && d[15] === 0x55) {
-          lt = { mode: d[8], bri: d[9], spd: d[10], rainbow: d[11], r: d[12], g: d[13], b: d[16] };
-          lastCmd = 0x00;
-        } else if (d[0] === 0x04) {
-          lastCmd = d[3];
+        const r = new Uint8Array(64);
+        if (expectData) {
+          lastSum = sum16(d);
+          expectData = false;
+          r.set(d);
+          lastReply = r;
+          return;
         }
+        r.set(d);
+        if (d[0] === 0x04) {
+          const op = d[1];
+          if (op === 0x18) { inTx = true; r[3] = 0x01; }
+          else if (op === 0x13 && inTx && d[8] === 0x01) { expectData = true; r[3] = 0x01; }
+          else if (op === 0x02 && inTx) { r[3] = 0x01; r[4] = lastSum & 0xff; r[5] = (lastSum >> 8) & 0xff; }
+          else if (op === 0xf0) { inTx = false; expectData = false; r[3] = 0x01; }
+          else { r[3] = 0xff; }
+        }
+        lastReply = r;
       },
       getFeature() {
-        const r = new Uint8Array(64);
-        r[0] = 0x04; r[3] = lastCmd;
-        if (lastCmd === 0x01) { r[4] = 1; r[5] = 7; }
-        else if (lastCmd === 0x93) { r[8] = lt.mode; r[9] = lt.bri; r[10] = lt.spd; r[11] = lt.rainbow; r[12] = lt.r; r[13] = lt.g; r[14] = lt.b; }
-        return r;
+        return lastReply.slice();
       }
     };
   }
